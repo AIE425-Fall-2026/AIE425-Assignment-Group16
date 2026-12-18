@@ -271,6 +271,4 @@ Re-running overwrites files under `results/`.
 | Item-based CF, consolidated comparison                  | `results/section 2 results/part2_item_based/`   |
 | K-means, NP@10, complexity                              | `results/section 3 results/`                    |
 | Figures (all sections)                                  | respective `figures/` sub-folders               |
-
-Confidence record. The confidence record is generated automatically by the final Section 3 script (`section3_clustering_cf/complexity/Reem Ahmed_A20000375_complexity.py`) and saved to `results/section 3 results/confidence_record.txt`. It summarises the dataset split, target users, Section 2 consolidated comparison, and the verification/confidence assessment.
 ---
