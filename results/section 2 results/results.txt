@@ -1,0 +1,1181 @@
+Reused Section 1 split and target users: 3,824,946 training ratings; eligible test requests |E| = 689, validation requests = 543.
+Conventions: ratings are never treated as zero; similarities use co-rated items only; a candidate neighbor needs at least 2 co-rated items; undefined similarities (zero denominator) are NaN and excluded; only neighbors with similarity > 0 who rated the requested book contribute; k is the maximum number of neighbors; ties are broken by more co-rated items, then smaller user ID; predictions are not clipped.
+Equations: raw cosine = sum_P r_up r_vp / (sqrt(sum_P r_up^2) sqrt(sum_P r_vp^2)); pred = sum_v sim*r_vp / sum_v |sim|.
+MCS = sum_P (r_up - rbar_u)(r_vp - rbar_v) / (sqrt(sum_P (r_up - rbar_u)^2) sqrt(sum_P (r_vp - rbar_v)^2)), rbar = mean of the user's complete training history; pred = rbar_u + sum_v MCS*(r_vp - rbar_v) / sum_v |MCS|.
+Pearson uses the same form with rbar_u, rbar_v replaced by the means over the co-rated items only (pair-specific); pred = rbar_u (complete training mean) + sum_v PCC*(r_vp - rbar_v,common) / sum_v |PCC|.
+Discounting: DS = min(n / beta, 1), n = co-rated items; discounted similarity = similarity * DS. MAE = mean |r - r_hat| and RMSE over successful predictions T; coverage = |P| / |E| * 100.
+Eligible target-candidate pairs (at least 2 co-rated items): 962,316; undefined similarities among them - raw cosine: 0, mean-centered cosine: 8432, Pearson: 302721
+
+CASE STUDY 1 - SIMILARITY RANKING REVERSAL
+Top-10 positively similar neighbors per target user and method (all 30 targets):
+ target_user               method  rank  neighbor_user  similarity  co_rated
+         216           raw cosine     1           6072         1.0         6
+         216           raw cosine     2          11327         1.0         6
+         216           raw cosine     3          13272         1.0         6
+         216           raw cosine     4            294         1.0         5
+         216           raw cosine     5          10539         1.0         5
+         216           raw cosine     6          24259         1.0         5
+         216           raw cosine     7          25270         1.0         5
+         216           raw cosine     8          25334         1.0         5
+         216           raw cosine     9          26491         1.0         5
+         216           raw cosine    10          38984         1.0         5
+        9892           raw cosine     1          51862         1.0        11
+        9892           raw cosine     2          48291         1.0        10
+        9892           raw cosine     3          13484         1.0         9
+        9892           raw cosine     4          14845         1.0         9
+        9892           raw cosine     5           5436         1.0         8
+        9892           raw cosine     6           6105         1.0         8
+        9892           raw cosine     7           9215         1.0         8
+        9892           raw cosine     8          22249         1.0         8
+        9892           raw cosine     9          41062         1.0         8
+        9892           raw cosine    10          48012         1.0         8
+       10705           raw cosine     1          18419         1.0         6
+       10705           raw cosine     2          33081         1.0         6
+       10705           raw cosine     3          46444         1.0         6
+       10705           raw cosine     4          52944         1.0         6
+       10705           raw cosine     5           1965         1.0         5
+       10705           raw cosine     6           2734         1.0         5
+       10705           raw cosine     7           4875         1.0         5
+       10705           raw cosine     8           6696         1.0         5
+       10705           raw cosine     9           8444         1.0         5
+       10705           raw cosine    10           8940         1.0         5
+       21575           raw cosine     1           3688         1.0        11
+       21575           raw cosine     2          12702         1.0         8
+       21575           raw cosine     3           1512         1.0         5
+       21575           raw cosine     4           2415         1.0         5
+       21575           raw cosine     5           4800         1.0         5
+       21575           raw cosine     6          26259         1.0         5
+       21575           raw cosine     7          39927         1.0         5
+       21575           raw cosine     8          49277         1.0         5
+       21575           raw cosine     9          50913         1.0         5
+       21575           raw cosine    10           1659         1.0         4
+       24329           raw cosine     1          48508         1.0         7
+       24329           raw cosine     2          41300         1.0         6
+       24329           raw cosine     3          52880         1.0         6
+       24329           raw cosine     4           1122         1.0         5
+       24329           raw cosine     5           6615         1.0         5
+       24329           raw cosine     6           8351         1.0         5
+       24329           raw cosine     7          15606         1.0         5
+       24329           raw cosine     8          18977         1.0         5
+       24329           raw cosine     9          20547         1.0         5
+       24329           raw cosine    10          21749         1.0         5
+       27544           raw cosine     1          49026         1.0         9
+       27544           raw cosine     2          41288         1.0         8
+       27544           raw cosine     3          14370         1.0         7
+       27544           raw cosine     4          20458         1.0         7
+       27544           raw cosine     5          23451         1.0         7
+       27544           raw cosine     6          25274         1.0         7
+       27544           raw cosine     7          45028         1.0         7
+       27544           raw cosine     8          46821         1.0         7
+       27544           raw cosine     9          11535         1.0         6
+       27544           raw cosine    10          12597         1.0         6
+       29424           raw cosine     1          21318         1.0         6
+       29424           raw cosine     2          25985         1.0         6
+       29424           raw cosine     3          27363         1.0         6
+       29424           raw cosine     4          49097         1.0         6
+       29424           raw cosine     5           5554         1.0         5
+       29424           raw cosine     6          13348         1.0         5
+       29424           raw cosine     7          23922         1.0         5
+       29424           raw cosine     8          24855         1.0         5
+       29424           raw cosine     9          28763         1.0         5
+       29424           raw cosine    10          32396         1.0         5
+       39835           raw cosine     1           2829         1.0         7
+       39835           raw cosine     2           9641         1.0         7
+       39835           raw cosine     3           1532         1.0         6
+       39835           raw cosine     4           5164         1.0         6
+       39835           raw cosine     5          13153         1.0         6
+       39835           raw cosine     6          16411         1.0         6
+       39835           raw cosine     7          22487         1.0         6
+       39835           raw cosine     8          34446         1.0         6
+       39835           raw cosine     9           1259         1.0         5
+       39835           raw cosine    10           2759         1.0         5
+       40879           raw cosine     1          43868         1.0        12
+       40879           raw cosine     2          20832         1.0        11
+       40879           raw cosine     3          34821         1.0        11
+       40879           raw cosine     4          42949         1.0        11
+       40879           raw cosine     5           4134         1.0        10
+       40879           raw cosine     6          31677         1.0        10
+       40879           raw cosine     7          43405         1.0         9
+       40879           raw cosine     8          48617         1.0         9
+       40879           raw cosine     9          51070         1.0         9
+       40879           raw cosine    10          21765         1.0         8
+       43543           raw cosine     1          46902         1.0        10
+       43543           raw cosine     2          27733         1.0         8
+       43543           raw cosine     3          13144         1.0         7
+       43543           raw cosine     4          24755         1.0         7
+       43543           raw cosine     5          25273         1.0         7
+       43543           raw cosine     6          29266         1.0         7
+       43543           raw cosine     7          32025         1.0         7
+       43543           raw cosine     8          35045         1.0         7
+       43543           raw cosine     9          43977         1.0         7
+       43543           raw cosine    10          44590         1.0         7
+        4397           raw cosine     1           6257         1.0         6
+        4397           raw cosine     2          28246         1.0         6
+        4397           raw cosine     3           5286         1.0         5
+        4397           raw cosine     4           5812         1.0         5
+        4397           raw cosine     5          49702         1.0         5
+        4397           raw cosine     6          52051         1.0         5
+        4397           raw cosine     7            641         1.0         4
+        4397           raw cosine     8           1414         1.0         4
+        4397           raw cosine     9           1588         1.0         4
+        4397           raw cosine    10           1594         1.0         4
+        8251           raw cosine     1          52098         1.0         7
+        8251           raw cosine     2           3774         1.0         6
+        8251           raw cosine     3           5508         1.0         6
+        8251           raw cosine     4           7198         1.0         6
+        8251           raw cosine     5          41500         1.0         6
+        8251           raw cosine     6          53396         1.0         6
+        8251           raw cosine     7           3931         1.0         5
+        8251           raw cosine     8          13380         1.0         5
+        8251           raw cosine     9          21235         1.0         5
+        8251           raw cosine    10          23841         1.0         5
+        9421           raw cosine     1           1767         1.0         6
+        9421           raw cosine     2          17698         1.0         6
+        9421           raw cosine     3          41888         1.0         6
+        9421           raw cosine     4          48078         1.0         6
+        9421           raw cosine     5            285         1.0         5
+        9421           raw cosine     6           1167         1.0         5
+        9421           raw cosine     7           4192         1.0         5
+        9421           raw cosine     8           8507         1.0         5
+        9421           raw cosine     9          10311         1.0         5
+        9421           raw cosine    10          10321         1.0         5
+       12393           raw cosine     1           3959         1.0         8
+       12393           raw cosine     2           7141         1.0         8
+       12393           raw cosine     3           6130         1.0         7
+       12393           raw cosine     4          10590         1.0         7
+       12393           raw cosine     5          31022         1.0         7
+       12393           raw cosine     6          21064         1.0         6
+       12393           raw cosine     7          23961         1.0         6
+       12393           raw cosine     8          35332         1.0         6
+       12393           raw cosine     9          36150         1.0         6
+       12393           raw cosine    10            295         1.0         5
+       18810           raw cosine     1           8323         1.0         5
+       18810           raw cosine     2          14212         1.0         5
+       18810           raw cosine     3          22272         1.0         5
+       18810           raw cosine     4          33076         1.0         5
+       18810           raw cosine     5          33228         1.0         5
+       18810           raw cosine     6          48115         1.0         5
+       18810           raw cosine     7           3425         1.0         4
+       18810           raw cosine     8           4241         1.0         4
+       18810           raw cosine     9           4389         1.0         4
+       18810           raw cosine    10           8193         1.0         4
+       21879           raw cosine     1          47525         1.0         8
+       21879           raw cosine     2           8565         1.0         7
+       21879           raw cosine     3          21274         1.0         7
+       21879           raw cosine     4          24471         1.0         7
+       21879           raw cosine     5          49875         1.0         7
+       21879           raw cosine     6          22297         1.0         6
+       21879           raw cosine     7          41527         1.0         6
+       21879           raw cosine     8          45371         1.0         6
+       21879           raw cosine     9           5754         1.0         5
+       21879           raw cosine    10          14167         1.0         5
+       23442           raw cosine     1          36901         1.0        12
+       23442           raw cosine     2          52922         1.0        12
+       23442           raw cosine     3          34831         1.0        11
+       23442           raw cosine     4          32707         1.0        10
+       23442           raw cosine     5          11945         1.0         9
+       23442           raw cosine     6          17937         1.0         9
+       23442           raw cosine     7          27402         1.0         9
+       23442           raw cosine     8          50977         1.0         9
+       23442           raw cosine     9          10664         1.0         8
+       23442           raw cosine    10          23020         1.0         8
+       34573           raw cosine     1          24785         1.0         7
+       34573           raw cosine     2          33266         1.0         7
+       34573           raw cosine     3          36670         1.0         7
+       34573           raw cosine     4            862         1.0         6
+       34573           raw cosine     5          14476         1.0         6
+       34573           raw cosine     6          19533         1.0         6
+       34573           raw cosine     7          21477         1.0         6
+       34573           raw cosine     8          27788         1.0         6
+       34573           raw cosine     9          29386         1.0         6
+       34573           raw cosine    10          41464         1.0         6
+       38455           raw cosine     1          29802         1.0         9
+       38455           raw cosine     2          30473         1.0         8
+       38455           raw cosine     3           1053         1.0         7
+       38455           raw cosine     4          11147         1.0         7
+       38455           raw cosine     5          12253         1.0         7
+       38455           raw cosine     6          16039         1.0         7
+       38455           raw cosine     7          19767         1.0         7
+       38455           raw cosine     8          29755         1.0         7
+       38455           raw cosine     9          49661         1.0         7
+       38455           raw cosine    10           7448         1.0         6
+       53016           raw cosine     1          13760         1.0         9
+       53016           raw cosine     2           3558         1.0         8
+       53016           raw cosine     3          10460         1.0         8
+       53016           raw cosine     4          41819         1.0         8
+       53016           raw cosine     5          45681         1.0         8
+       53016           raw cosine     6          51356         1.0         8
+       53016           raw cosine     7          52106         1.0         8
+       53016           raw cosine     8          25851         1.0         7
+       53016           raw cosine     9          34277         1.0         7
+       53016           raw cosine    10          35371         1.0         7
+        4923           raw cosine     1           9369         1.0         8
+        4923           raw cosine     2          39504         1.0         8
+        4923           raw cosine     3           3417         1.0         7
+        4923           raw cosine     4          20043         1.0         7
+        4923           raw cosine     5          42140         1.0         7
+        4923           raw cosine     6           6642         1.0         6
+        4923           raw cosine     7          21887         1.0         6
+        4923           raw cosine     8          23317         1.0         6
+        4923           raw cosine     9          27156         1.0         6
+        4923           raw cosine    10          27978         1.0         6
+        8071           raw cosine     1          18727         1.0        10
+        8071           raw cosine     2          52111         1.0        10
+        8071           raw cosine     3          30315         1.0         9
+        8071           raw cosine     4          38132         1.0         9
+        8071           raw cosine     5          43035         1.0         9
+        8071           raw cosine     6          20180         1.0         8
+        8071           raw cosine     7          23108         1.0         8
+        8071           raw cosine     8          23320         1.0         8
+        8071           raw cosine     9          26015         1.0         8
+        8071           raw cosine    10          50554         1.0         8
+        9846           raw cosine     1          39363         1.0        15
+        9846           raw cosine     2          20132         1.0        12
+        9846           raw cosine     3          32103         1.0        10
+        9846           raw cosine     4          35664         1.0         9
+        9846           raw cosine     5            496         1.0         8
+        9846           raw cosine     6          15586         1.0         8
+        9846           raw cosine     7          24165         1.0         8
+        9846           raw cosine     8          26364         1.0         8
+        9846           raw cosine     9          26476         1.0         8
+        9846           raw cosine    10          26562         1.0         8
+       16829           raw cosine     1          33920         1.0         6
+       16829           raw cosine     2           8623         1.0         5
+       16829           raw cosine     3           9432         1.0         5
+       16829           raw cosine     4          15269         1.0         5
+       16829           raw cosine     5          29236         1.0         5
+       16829           raw cosine     6          34886         1.0         5
+       16829           raw cosine     7          35898         1.0         5
+       16829           raw cosine     8          40407         1.0         5
+       16829           raw cosine     9           2690         1.0         4
+       16829           raw cosine    10           3364         1.0         4
+       17775           raw cosine     1          44637         1.0        12
+       17775           raw cosine     2          28300         1.0        10
+       17775           raw cosine     3          41397         1.0        10
+       17775           raw cosine     4          10909         1.0         9
+       17775           raw cosine     5          17167         1.0         9
+       17775           raw cosine     6          43638         1.0         9
+       17775           raw cosine     7          10192         1.0         8
+       17775           raw cosine     8          10805         1.0         8
+       17775           raw cosine     9          18287         1.0         8
+       17775           raw cosine    10          20093         1.0         8
+       21059           raw cosine     1          39647         1.0        10
+       21059           raw cosine     2           1719         1.0         9
+       21059           raw cosine     3           4680         1.0         9
+       21059           raw cosine     4          28152         1.0         9
+       21059           raw cosine     5          34028         1.0         9
+       21059           raw cosine     6          34088         1.0         9
+       21059           raw cosine     7          51862         1.0         9
+       21059           raw cosine     8           6528         1.0         8
+       21059           raw cosine     9           8463         1.0         8
+       21059           raw cosine    10          11224         1.0         8
+       21675           raw cosine     1          11231         1.0         9
+       21675           raw cosine     2          36266         1.0         8
+       21675           raw cosine     3           3339         1.0         7
+       21675           raw cosine     4          18263         1.0         6
+       21675           raw cosine     5           1499         1.0         5
+       21675           raw cosine     6           2958         1.0         5
+       21675           raw cosine     7          16659         1.0         5
+       21675           raw cosine     8          17634         1.0         5
+       21675           raw cosine     9          22003         1.0         5
+       21675           raw cosine    10          24682         1.0         5
+       40664           raw cosine     1          17537         1.0        11
+       40664           raw cosine     2          27886         1.0         9
+       40664           raw cosine     3          14460         1.0         8
+       40664           raw cosine     4          39745         1.0         7
+       40664           raw cosine     5          52880         1.0         7
+       40664           raw cosine     6           6078         1.0         6
+       40664           raw cosine     7           7260         1.0         6
+       40664           raw cosine     8           8308         1.0         6
+       40664           raw cosine     9          15675         1.0         6
+       40664           raw cosine    10          16207         1.0         6
+       49578           raw cosine     1          20832         1.0        11
+       49578           raw cosine     2           8643         1.0         9
+       49578           raw cosine     3          23505         1.0         9
+       49578           raw cosine     4          42355         1.0         9
+       49578           raw cosine     5          43868         1.0         9
+       49578           raw cosine     6          44364         1.0         9
+       49578           raw cosine     7          20712         1.0         8
+       49578           raw cosine     8          27900         1.0         8
+       49578           raw cosine     9          34821         1.0         8
+       49578           raw cosine    10          40181         1.0         8
+       53173           raw cosine     1          18964         1.0        18
+       53173           raw cosine     2          51861         1.0        14
+       53173           raw cosine     3          36284         1.0        13
+       53173           raw cosine     4          38766         1.0        13
+       53173           raw cosine     5          42302         1.0        13
+       53173           raw cosine     6          51298         1.0        13
+       53173           raw cosine     7          23554         1.0        12
+       53173           raw cosine     8          23663         1.0        12
+       53173           raw cosine     9          47843         1.0        12
+       53173           raw cosine    10          48632         1.0        12
+         216 mean-centered cosine     1          26491         1.0         5
+         216 mean-centered cosine     2           3729         1.0         3
+         216 mean-centered cosine     3           7817         1.0         3
+         216 mean-centered cosine     4           8171         1.0         3
+         216 mean-centered cosine     5           9412         1.0         3
+         216 mean-centered cosine     6          13142         1.0         3
+         216 mean-centered cosine     7          16759         1.0         3
+         216 mean-centered cosine     8          20953         1.0         3
+         216 mean-centered cosine     9          25945         1.0         3
+         216 mean-centered cosine    10          30958         1.0         3
+        9892 mean-centered cosine     1          16276         1.0         7
+        9892 mean-centered cosine     2          26743         1.0         7
+        9892 mean-centered cosine     3          30218         1.0         7
+        9892 mean-centered cosine     4          43790         1.0         7
+        9892 mean-centered cosine     5          51047         1.0         7
+        9892 mean-centered cosine     6           1275         1.0         6
+        9892 mean-centered cosine     7           2564         1.0         6
+        9892 mean-centered cosine     8           7120         1.0         6
+        9892 mean-centered cosine     9          11685         1.0         6
+        9892 mean-centered cosine    10          13159         1.0         6
+       10705 mean-centered cosine     1           3690         1.0         3
+       10705 mean-centered cosine     2           6720         1.0         3
+       10705 mean-centered cosine     3           9457         1.0         3
+       10705 mean-centered cosine     4          10461         1.0         3
+       10705 mean-centered cosine     5          17024         1.0         3
+       10705 mean-centered cosine     6          21218         1.0         3
+       10705 mean-centered cosine     7          26274         1.0         3
+       10705 mean-centered cosine     8          29431         1.0         3
+       10705 mean-centered cosine     9          35634         1.0         3
+       10705 mean-centered cosine    10          36702         1.0         3
+       21575 mean-centered cosine     1           2228         1.0         3
+       21575 mean-centered cosine     2           1611         1.0         3
+       21575 mean-centered cosine     3           2696         1.0         3
+       21575 mean-centered cosine     4           4011         1.0         3
+       21575 mean-centered cosine     5           5261         1.0         3
+       21575 mean-centered cosine     6          15257         1.0         3
+       21575 mean-centered cosine     7          16686         1.0         3
+       21575 mean-centered cosine     8          17877         1.0         3
+       21575 mean-centered cosine     9          18770         1.0         3
+       21575 mean-centered cosine    10          18888         1.0         3
+       24329 mean-centered cosine     1          20547         1.0         5
+       24329 mean-centered cosine     2           9762         1.0         4
+       24329 mean-centered cosine     3          39898         1.0         4
+       24329 mean-centered cosine     4          45660         1.0         4
+       24329 mean-centered cosine     5           2319         1.0         3
+       24329 mean-centered cosine     6           7215         1.0         3
+       24329 mean-centered cosine     7           9129         1.0         3
+       24329 mean-centered cosine     8          10407         1.0         3
+       24329 mean-centered cosine     9          11686         1.0         3
+       24329 mean-centered cosine    10          15546         1.0         3
+       27544 mean-centered cosine     1           9257         1.0         5
+       27544 mean-centered cosine     2          28882         1.0         5
+       27544 mean-centered cosine     3          35520         1.0         5
+       27544 mean-centered cosine     4          49382         1.0         5
+       27544 mean-centered cosine     5             21         1.0         4
+       27544 mean-centered cosine     6           3630         1.0         4
+       27544 mean-centered cosine     7           4547         1.0         4
+       27544 mean-centered cosine     8          13502         1.0         4
+       27544 mean-centered cosine     9          16752         1.0         4
+       27544 mean-centered cosine    10          26023         1.0         4
+       29424 mean-centered cosine     1           1752         1.0         4
+       29424 mean-centered cosine     2           3891         1.0         4
+       29424 mean-centered cosine     3          11512         1.0         4
+       29424 mean-centered cosine     4          27470         1.0         3
+       29424 mean-centered cosine     5          30737         1.0         3
+       29424 mean-centered cosine     6          35285         1.0         3
+       29424 mean-centered cosine     7          40109         1.0         3
+       29424 mean-centered cosine     8          41542         1.0         3
+       29424 mean-centered cosine     9          46927         1.0         3
+       29424 mean-centered cosine    10           1778         1.0         2
+       39835 mean-centered cosine     1           9641         1.0         7
+       39835 mean-centered cosine     2           3013         1.0         5
+       39835 mean-centered cosine     3          46304         1.0         5
+       39835 mean-centered cosine     4           9919         1.0         4
+       39835 mean-centered cosine     5          23314         1.0         4
+       39835 mean-centered cosine     6          25562         1.0         4
+       39835 mean-centered cosine     7          29913         1.0         4
+       39835 mean-centered cosine     8          31516         1.0         4
+       39835 mean-centered cosine     9          48204         1.0         4
+       39835 mean-centered cosine    10             46         1.0         3
+       40879 mean-centered cosine     1          29684         1.0         7
+       40879 mean-centered cosine     2          42949         1.0        11
+       40879 mean-centered cosine     3          21765         1.0         8
+       40879 mean-centered cosine     4           3125         1.0         7
+       40879 mean-centered cosine     5           7671         1.0         7
+       40879 mean-centered cosine     6          11522         1.0         7
+       40879 mean-centered cosine     7          15102         1.0         7
+       40879 mean-centered cosine     8          15468         1.0         7
+       40879 mean-centered cosine     9          10642         1.0         6
+       40879 mean-centered cosine    10          11380         1.0         6
+       43543 mean-centered cosine     1          20593         1.0         6
+       43543 mean-centered cosine     2          33510         1.0         6
+       43543 mean-centered cosine     3          41413         1.0         6
+       43543 mean-centered cosine     4           2334         1.0         5
+       43543 mean-centered cosine     5           9769         1.0         5
+       43543 mean-centered cosine     6          10738         1.0         5
+       43543 mean-centered cosine     7          18056         1.0         5
+       43543 mean-centered cosine     8          20823         1.0         5
+       43543 mean-centered cosine     9          26446         1.0         5
+       43543 mean-centered cosine    10          27218         1.0         5
+        4397 mean-centered cosine     1           2789         1.0         3
+        4397 mean-centered cosine     2           4749         1.0         3
+        4397 mean-centered cosine     3          14077         1.0         3
+        4397 mean-centered cosine     4          17584         1.0         3
+        4397 mean-centered cosine     5          20571         1.0         3
+        4397 mean-centered cosine     6          24153         1.0         3
+        4397 mean-centered cosine     7          32306         1.0         3
+        4397 mean-centered cosine     8          49329         1.0         3
+        4397 mean-centered cosine     9          50332         1.0         3
+        4397 mean-centered cosine    10            323         1.0         2
+        8251 mean-centered cosine     1          50581         1.0         5
+        8251 mean-centered cosine     2          30492         1.0         4
+        8251 mean-centered cosine     3          46184         1.0         4
+        8251 mean-centered cosine     4           8171         1.0         3
+        8251 mean-centered cosine     5          12244         1.0         3
+        8251 mean-centered cosine     6          22356         1.0         3
+        8251 mean-centered cosine     7          31079         1.0         3
+        8251 mean-centered cosine     8          35974         1.0         3
+        8251 mean-centered cosine     9          37953         1.0         3
+        8251 mean-centered cosine    10          47641         1.0         3
+        9421 mean-centered cosine     1          17097         1.0         4
+        9421 mean-centered cosine     2            490         1.0         3
+        9421 mean-centered cosine     3           3736         1.0         3
+        9421 mean-centered cosine     4           7570         1.0         3
+        9421 mean-centered cosine     5           7969         1.0         3
+        9421 mean-centered cosine     6          10792         1.0         3
+        9421 mean-centered cosine     7          12825         1.0         3
+        9421 mean-centered cosine     8          13853         1.0         3
+        9421 mean-centered cosine     9          14877         1.0         3
+        9421 mean-centered cosine    10          15242         1.0         3
+       12393 mean-centered cosine     1          31885         1.0         4
+       12393 mean-centered cosine     2            906         1.0         3
+       12393 mean-centered cosine     3           2872         1.0         3
+       12393 mean-centered cosine     4           9129         1.0         3
+       12393 mean-centered cosine     5          10945         1.0         3
+       12393 mean-centered cosine     6          17435         1.0         3
+       12393 mean-centered cosine     7          18622         1.0         3
+       12393 mean-centered cosine     8          20511         1.0         3
+       12393 mean-centered cosine     9          21516         1.0         3
+       12393 mean-centered cosine    10          23187         1.0         3
+       18810 mean-centered cosine     1          15950         1.0         3
+       18810 mean-centered cosine     2          18287         1.0         3
+       18810 mean-centered cosine     3          26303         1.0         3
+       18810 mean-centered cosine     4          29342         1.0         3
+       18810 mean-centered cosine     5          32979         1.0         3
+       18810 mean-centered cosine     6          36157         1.0         3
+       18810 mean-centered cosine     7          43543         1.0         3
+       18810 mean-centered cosine     8          53236         1.0         3
+       18810 mean-centered cosine     9          53419         1.0         3
+       18810 mean-centered cosine    10            407         1.0         2
+       21879 mean-centered cosine     1          47525         1.0         8
+       21879 mean-centered cosine     2          38268         1.0         5
+       21879 mean-centered cosine     3           6042         1.0         4
+       21879 mean-centered cosine     4          23998         1.0         4
+       21879 mean-centered cosine     5          24769         1.0         4
+       21879 mean-centered cosine     6          27111         1.0         4
+       21879 mean-centered cosine     7          43702         1.0         4
+       21879 mean-centered cosine     8          48672         1.0         4
+       21879 mean-centered cosine     9          51578         1.0         4
+       21879 mean-centered cosine    10           2499         1.0         3
+       23442 mean-centered cosine     1          37524         1.0         8
+       23442 mean-centered cosine     2          27402         1.0         9
+       23442 mean-centered cosine     3          10792         1.0         7
+       23442 mean-centered cosine     4          13396         1.0         7
+       23442 mean-centered cosine     5          13449         1.0         7
+       23442 mean-centered cosine     6          19643         1.0         7
+       23442 mean-centered cosine     7          20593         1.0         7
+       23442 mean-centered cosine     8          34121         1.0         7
+       23442 mean-centered cosine     9           2024         1.0         6
+       23442 mean-centered cosine    10          11882         1.0         6
+       34573 mean-centered cosine     1          41949         1.0         4
+       34573 mean-centered cosine     2            604         1.0         3
+       34573 mean-centered cosine     3           1541         1.0         3
+       34573 mean-centered cosine     4           1772         1.0         3
+       34573 mean-centered cosine     5           1819         1.0         3
+       34573 mean-centered cosine     6          10255         1.0         3
+       34573 mean-centered cosine     7          15406         1.0         3
+       34573 mean-centered cosine     8          16529         1.0         3
+       34573 mean-centered cosine     9          24714         1.0         3
+       34573 mean-centered cosine    10          27799         1.0         3
+       38455 mean-centered cosine     1          39582         1.0         6
+       38455 mean-centered cosine     2          13804         1.0         5
+       38455 mean-centered cosine     3          16357         1.0         5
+       38455 mean-centered cosine     4          22845         1.0         5
+       38455 mean-centered cosine     5          23171         1.0         5
+       38455 mean-centered cosine     6          28065         1.0         5
+       38455 mean-centered cosine     7          16017         1.0         4
+       38455 mean-centered cosine     8           9529         1.0         3
+       38455 mean-centered cosine     9          12324         1.0         3
+       38455 mean-centered cosine    10          13749         1.0         3
+       53016 mean-centered cosine     1          13492         1.0         5
+       53016 mean-centered cosine     2          30740         1.0         5
+       53016 mean-centered cosine     3          14225         1.0         4
+       53016 mean-centered cosine     4          15487         1.0         4
+       53016 mean-centered cosine     5          17414         1.0         4
+       53016 mean-centered cosine     6          20371         1.0         4
+       53016 mean-centered cosine     7          22620         1.0         4
+       53016 mean-centered cosine     8          26850         1.0         4
+       53016 mean-centered cosine     9          31470         1.0         4
+       53016 mean-centered cosine    10          31861         1.0         4
+        4923 mean-centered cosine     1          11094         1.0         5
+        4923 mean-centered cosine     2          16704         1.0         4
+        4923 mean-centered cosine     3          50351         1.0         4
+        4923 mean-centered cosine     4             83         1.0         3
+        4923 mean-centered cosine     5            661         1.0         3
+        4923 mean-centered cosine     6           1861         1.0         3
+        4923 mean-centered cosine     7           2619         1.0         3
+        4923 mean-centered cosine     8           3386         1.0         3
+        4923 mean-centered cosine     9           4333         1.0         3
+        4923 mean-centered cosine    10           6882         1.0         3
+        8071 mean-centered cosine     1          52974         1.0         7
+        8071 mean-centered cosine     2          14547         1.0         6
+        8071 mean-centered cosine     3          26743         1.0         6
+        8071 mean-centered cosine     4          28438         1.0         6
+        8071 mean-centered cosine     5          33677         1.0         6
+        8071 mean-centered cosine     6          41474         1.0         6
+        8071 mean-centered cosine     7          41843         1.0         6
+        8071 mean-centered cosine     8          49825         1.0         6
+        8071 mean-centered cosine     9          51509         1.0         6
+        8071 mean-centered cosine    10          51755         1.0         6
+        9846 mean-centered cosine     1          22971         1.0         7
+        9846 mean-centered cosine     2          16272         1.0         6
+        9846 mean-centered cosine     3          43289         1.0         6
+        9846 mean-centered cosine     4          18157         1.0         5
+        9846 mean-centered cosine     5          23954         1.0         5
+        9846 mean-centered cosine     6          53241         1.0         5
+        9846 mean-centered cosine     7           7528         1.0         4
+        9846 mean-centered cosine     8          47789         1.0         4
+        9846 mean-centered cosine     9            237         1.0         3
+        9846 mean-centered cosine    10           5808         1.0         3
+       16829 mean-centered cosine     1          12306         1.0         4
+       16829 mean-centered cosine     2          19776         1.0         4
+       16829 mean-centered cosine     3          20132         1.0         4
+       16829 mean-centered cosine     4          35664         1.0         4
+       16829 mean-centered cosine     5          42168         1.0         4
+       16829 mean-centered cosine     6           5933         1.0         3
+       16829 mean-centered cosine     7           8978         1.0         3
+       16829 mean-centered cosine     8          10729         1.0         3
+       16829 mean-centered cosine     9          16782         1.0         3
+       16829 mean-centered cosine    10          18249         1.0         3
+       17775 mean-centered cosine     1          28300         1.0        10
+       17775 mean-centered cosine     2          20093         1.0         8
+       17775 mean-centered cosine     3          15468         1.0         7
+       17775 mean-centered cosine     4          28183         1.0         7
+       17775 mean-centered cosine     5          34759         1.0         7
+       17775 mean-centered cosine     6          44364         1.0         7
+       17775 mean-centered cosine     7          45431         1.0         7
+       17775 mean-centered cosine     8          16466         1.0         6
+       17775 mean-centered cosine     9          25204         1.0         6
+       17775 mean-centered cosine    10          31171         1.0         6
+       21059 mean-centered cosine     1          29414         1.0         5
+       21059 mean-centered cosine     2          12033         1.0         4
+       21059 mean-centered cosine     3          12235         1.0         4
+       21059 mean-centered cosine     4          13164         1.0         4
+       21059 mean-centered cosine     5          36281         1.0         4
+       21059 mean-centered cosine     6          38350         1.0         4
+       21059 mean-centered cosine     7          39313         1.0         4
+       21059 mean-centered cosine     8            823         1.0         3
+       21059 mean-centered cosine     9           2756         1.0         3
+       21059 mean-centered cosine    10           3839         1.0         3
+       21675 mean-centered cosine     1          39506         1.0         5
+       21675 mean-centered cosine     2          38883         1.0         4
+       21675 mean-centered cosine     3          22614         1.0         3
+       21675 mean-centered cosine     4          40624         1.0         3
+       21675 mean-centered cosine     5          45689         1.0         3
+       21675 mean-centered cosine     6          51567         1.0         3
+       21675 mean-centered cosine     7           2443         1.0         2
+       21675 mean-centered cosine     8           8405         1.0         2
+       21675 mean-centered cosine     9          10978         1.0         2
+       21675 mean-centered cosine    10          11717         1.0         2
+       40664 mean-centered cosine     1          16207         1.0         6
+       40664 mean-centered cosine     2          16525         1.0         5
+       40664 mean-centered cosine     3          30154         1.0         5
+       40664 mean-centered cosine     4          48875         1.0         5
+       40664 mean-centered cosine     5           1926         1.0         4
+       40664 mean-centered cosine     6          12913         1.0         4
+       40664 mean-centered cosine     7          26216         1.0         4
+       40664 mean-centered cosine     8          36305         1.0         4
+       40664 mean-centered cosine     9           1957         1.0         3
+       40664 mean-centered cosine    10           2967         1.0         3
+       49578 mean-centered cosine     1          42355         1.0         9
+       49578 mean-centered cosine     2          24427         1.0         7
+       49578 mean-centered cosine     3          20712         1.0         8
+       49578 mean-centered cosine     4          27900         1.0         8
+       49578 mean-centered cosine     5          41471         1.0         8
+       49578 mean-centered cosine     6          20082         1.0         7
+       49578 mean-centered cosine     7          42746         1.0         7
+       49578 mean-centered cosine     8          43140         1.0         7
+       49578 mean-centered cosine     9          50835         1.0         7
+       49578 mean-centered cosine    10          52895         1.0         7
+       53173 mean-centered cosine     1          17922         1.0         5
+       53173 mean-centered cosine     2           2722         1.0         4
+       53173 mean-centered cosine     3           9469         1.0         4
+       53173 mean-centered cosine     4            159         1.0         3
+       53173 mean-centered cosine     5           1306         1.0         3
+       53173 mean-centered cosine     6           2644         1.0         3
+       53173 mean-centered cosine     7           4561         1.0         3
+       53173 mean-centered cosine     8           4644         1.0         3
+       53173 mean-centered cosine     9           4913         1.0         3
+       53173 mean-centered cosine    10           5085         1.0         3
+         216              Pearson     1          23317         1.0         7
+         216              Pearson     2          39663         1.0         7
+         216              Pearson     3           6072         1.0         6
+         216              Pearson     4          26269         1.0         6
+         216              Pearson     5            294         1.0         5
+         216              Pearson     6           5422         1.0         5
+         216              Pearson     7          25832         1.0         5
+         216              Pearson     8          28003         1.0         5
+         216              Pearson     9          38984         1.0         5
+         216              Pearson    10          45528         1.0         5
+        9892              Pearson     1          51862         1.0        11
+        9892              Pearson     2           6896         1.0        10
+        9892              Pearson     3           1759         1.0         9
+        9892              Pearson     4          13484         1.0         9
+        9892              Pearson     5          14845         1.0         9
+        9892              Pearson     6          39442         1.0         9
+        9892              Pearson     7          49564         1.0         9
+        9892              Pearson     8           6105         1.0         8
+        9892              Pearson     9           8310         1.0         8
+        9892              Pearson    10           9215         1.0         8
+       10705              Pearson     1           3103         1.0         6
+       10705              Pearson     2          16781         1.0         6
+       10705              Pearson     3          18419         1.0         6
+       10705              Pearson     4          24036         1.0         6
+       10705              Pearson     5          29908         1.0         6
+       10705              Pearson     6          33081         1.0         6
+       10705              Pearson     7          46444         1.0         6
+       10705              Pearson     8          52736         1.0         6
+       10705              Pearson     9          52944         1.0         6
+       10705              Pearson    10           1154         1.0         5
+       21575              Pearson     1           3688         1.0        11
+       21575              Pearson     2          12702         1.0         8
+       21575              Pearson     3           7354         1.0         6
+       21575              Pearson     4          11753         1.0         6
+       21575              Pearson     5          13621         1.0         6
+       21575              Pearson     6             43         1.0         5
+       21575              Pearson     7           1070         1.0         5
+       21575              Pearson     8           1512         1.0         5
+       21575              Pearson     9           2415         1.0         5
+       21575              Pearson    10           4800         1.0         5
+       24329              Pearson     1           9267         1.0         7
+       24329              Pearson     2          48508         1.0         7
+       24329              Pearson     3          35622         1.0         6
+       24329              Pearson     4          52880         1.0         6
+       24329              Pearson     5           1122         1.0         5
+       24329              Pearson     6           4997         1.0         5
+       24329              Pearson     7           8351         1.0         5
+       24329              Pearson     8          14702         1.0         5
+       24329              Pearson     9          15606         1.0         5
+       24329              Pearson    10          16252         1.0         5
+       27544              Pearson     1          49026         1.0         9
+       27544              Pearson     2          41288         1.0         8
+       27544              Pearson     3           1154         1.0         7
+       27544              Pearson     4          13712         1.0         7
+       27544              Pearson     5          14370         1.0         7
+       27544              Pearson     6          18951         1.0         7
+       27544              Pearson     7          20458         1.0         7
+       27544              Pearson     8          23451         1.0         7
+       27544              Pearson     9          25274         1.0         7
+       27544              Pearson    10          45028         1.0         7
+       29424              Pearson     1          10944         1.0         6
+       29424              Pearson     2          21318         1.0         6
+       29424              Pearson     3          25985         1.0         6
+       29424              Pearson     4          27363         1.0         6
+       29424              Pearson     5          46501         1.0         6
+       29424              Pearson     6          49097         1.0         6
+       29424              Pearson     7           2252         1.0         5
+       29424              Pearson     8           6770         1.0         5
+       29424              Pearson     9           7423         1.0         5
+       29424              Pearson    10           8639         1.0         5
+       39835              Pearson     1           2829         1.0         7
+       39835              Pearson     2           1532         1.0         6
+       39835              Pearson     3           3286         1.0         6
+       39835              Pearson     4           3381         1.0         6
+       39835              Pearson     5           5164         1.0         6
+       39835              Pearson     6           5638         1.0         6
+       39835              Pearson     7          13153         1.0         6
+       39835              Pearson     8          16101         1.0         6
+       39835              Pearson     9          16411         1.0         6
+       39835              Pearson    10          22487         1.0         6
+       40879              Pearson     1          43868         1.0        12
+       40879              Pearson     2          43444         1.0        10
+       40879              Pearson     3          23757         1.0         9
+       40879              Pearson     4          26984         1.0         8
+       40879              Pearson     5          30820         1.0         8
+       40879              Pearson     6          40882         1.0         8
+       40879              Pearson     7          15885         1.0         7
+       40879              Pearson     8          23176         1.0         7
+       40879              Pearson     9          28537         1.0         7
+       40879              Pearson    10          38480         1.0         7
+       43543              Pearson     1          46902         1.0        10
+       43543              Pearson     2          18380         1.0         8
+       43543              Pearson     3          37449         1.0         8
+       43543              Pearson     4           6903         1.0         7
+       43543              Pearson     5          11066         1.0         7
+       43543              Pearson     6          24755         1.0         7
+       43543              Pearson     7          25273         1.0         7
+       43543              Pearson     8          32025         1.0         7
+       43543              Pearson     9          35870         1.0         7
+       43543              Pearson    10          43427         1.0         7
+        4397              Pearson     1           6257         1.0         6
+        4397              Pearson     2          28246         1.0         6
+        4397              Pearson     3           5286         1.0         5
+        4397              Pearson     4           5812         1.0         5
+        4397              Pearson     5          10500         1.0         5
+        4397              Pearson     6          27060         1.0         5
+        4397              Pearson     7          27275         1.0         5
+        4397              Pearson     8          27920         1.0         5
+        4397              Pearson     9          32236         1.0         5
+        4397              Pearson    10          32687         1.0         5
+        8251              Pearson     1          19937         1.0         7
+        8251              Pearson     2          52098         1.0         7
+        8251              Pearson     3           3774         1.0         6
+        8251              Pearson     4           7198         1.0         6
+        8251              Pearson     5           8611         1.0         6
+        8251              Pearson     6          21401         1.0         6
+        8251              Pearson     7          26466         1.0         6
+        8251              Pearson     8          41500         1.0         6
+        8251              Pearson     9          50438         1.0         6
+        8251              Pearson    10          53396         1.0         6
+        9421              Pearson     1          19882         1.0         7
+        9421              Pearson     2          20817         1.0         7
+        9421              Pearson     3            132         1.0         6
+        9421              Pearson     4           1767         1.0         6
+        9421              Pearson     5           6967         1.0         6
+        9421              Pearson     6          10840         1.0         6
+        9421              Pearson     7          17698         1.0         6
+        9421              Pearson     8          22094         1.0         6
+        9421              Pearson     9          41888         1.0         6
+        9421              Pearson    10          48078         1.0         6
+       12393              Pearson     1           3959         1.0         8
+       12393              Pearson     2           7141         1.0         8
+       12393              Pearson     3           6130         1.0         7
+       12393              Pearson     4          10590         1.0         7
+       12393              Pearson     5          31022         1.0         7
+       12393              Pearson     6           7931         1.0         6
+       12393              Pearson     7          18708         1.0         6
+       12393              Pearson     8          23961         1.0         6
+       12393              Pearson     9          35332         1.0         6
+       12393              Pearson    10          36150         1.0         6
+       18810              Pearson     1          40773         1.0         7
+       18810              Pearson     2            900         1.0         6
+       18810              Pearson     3           2062         1.0         6
+       18810              Pearson     4           6019         1.0         6
+       18810              Pearson     5          10104         1.0         6
+       18810              Pearson     6          35880         1.0         6
+       18810              Pearson     7            443         1.0         5
+       18810              Pearson     8            716         1.0         5
+       18810              Pearson     9           2508         1.0         5
+       18810              Pearson    10           2876         1.0         5
+       21879              Pearson     1           8565         1.0         7
+       21879              Pearson     2          21274         1.0         7
+       21879              Pearson     3          35320         1.0         7
+       21879              Pearson     4          49875         1.0         7
+       21879              Pearson     5            661         1.0         6
+       21879              Pearson     6           2077         1.0         6
+       21879              Pearson     7          21923         1.0         6
+       21879              Pearson     8          22297         1.0         6
+       21879              Pearson     9          26093         1.0         6
+       21879              Pearson    10          41527         1.0         6
+       23442              Pearson     1          10337         1.0         8
+       23442              Pearson     2          17290         1.0         8
+       23442              Pearson     3          19000         1.0         8
+       23442              Pearson     4          26229         1.0         8
+       23442              Pearson     5           3401         1.0         7
+       23442              Pearson     6           3535         1.0         7
+       23442              Pearson     7          19788         1.0         7
+       23442              Pearson     8          25263         1.0         7
+       23442              Pearson     9          29675         1.0         7
+       23442              Pearson    10          30571         1.0         7
+       34573              Pearson     1          20644         1.0         8
+       34573              Pearson     2          24785         1.0         7
+       34573              Pearson     3          33266         1.0         7
+       34573              Pearson     4          36670         1.0         7
+       34573              Pearson     5          45108         1.0         7
+       34573              Pearson     6            862         1.0         6
+       34573              Pearson     7          14476         1.0         6
+       34573              Pearson     8          19533         1.0         6
+       34573              Pearson     9          24292         1.0         6
+       34573              Pearson    10          27788         1.0         6
+       38455              Pearson     1          29802         1.0         9
+       38455              Pearson     2          30473         1.0         8
+       38455              Pearson     3          11147         1.0         7
+       38455              Pearson     4          12253         1.0         7
+       38455              Pearson     5          16204         1.0         7
+       38455              Pearson     6          19562         1.0         7
+       38455              Pearson     7          20219         1.0         7
+       38455              Pearson     8           1671         1.0         6
+       38455              Pearson     9           3565         1.0         6
+       38455              Pearson    10           7448         1.0         6
+       53016              Pearson     1          13760         1.0         9
+       53016              Pearson     2           3558         1.0         8
+       53016              Pearson     3          10460         1.0         8
+       53016              Pearson     4          21461         1.0         8
+       53016              Pearson     5          36157         1.0         8
+       53016              Pearson     6          41819         1.0         8
+       53016              Pearson     7          45681         1.0         8
+       53016              Pearson     8          47771         1.0         8
+       53016              Pearson     9          51356         1.0         8
+       53016              Pearson    10          52106         1.0         8
+        4923              Pearson     1           9369         1.0         8
+        4923              Pearson     2          39504         1.0         8
+        4923              Pearson     3           3417         1.0         7
+        4923              Pearson     4          11392         1.0         7
+        4923              Pearson     5          20043         1.0         7
+        4923              Pearson     6          42140         1.0         7
+        4923              Pearson     7           6642         1.0         6
+        4923              Pearson     8          11928         1.0         6
+        4923              Pearson     9          14236         1.0         6
+        4923              Pearson    10          21887         1.0         6
+        8071              Pearson     1          18727         1.0        10
+        8071              Pearson     2          52111         1.0        10
+        8071              Pearson     3          36108         1.0         9
+        8071              Pearson     4          39438         1.0         9
+        8071              Pearson     5          43035         1.0         9
+        8071              Pearson     6           5227         1.0         8
+        8071              Pearson     7          17717         1.0         8
+        8071              Pearson     8          20180         1.0         8
+        8071              Pearson     9          23108         1.0         8
+        8071              Pearson    10          23320         1.0         8
+        9846              Pearson     1          42401         1.0         9
+        9846              Pearson     2          21299         1.0         8
+        9846              Pearson     3          38232         1.0         8
+        9846              Pearson     4           8223         1.0         7
+        9846              Pearson     5           9192         1.0         7
+        9846              Pearson     6          25890         1.0         7
+        9846              Pearson     7          37473         1.0         7
+        9846              Pearson     8          50921         1.0         7
+        9846              Pearson     9          11476         1.0         6
+        9846              Pearson    10          14442         1.0         6
+       16829              Pearson     1          31927         1.0         7
+       16829              Pearson     2          37310         1.0         7
+       16829              Pearson     3          48063         1.0         7
+       16829              Pearson     4          49496         1.0         7
+       16829              Pearson     5           3209         1.0         6
+       16829              Pearson     6          13564         1.0         6
+       16829              Pearson     7          17972         1.0         6
+       16829              Pearson     8          18064         1.0         6
+       16829              Pearson     9          21782         1.0         6
+       16829              Pearson    10          30866         1.0         6
+       17775              Pearson     1          49634         1.0         9
+       17775              Pearson     2          20838         1.0         8
+       17775              Pearson     3          20854         1.0         8
+       17775              Pearson     4          26145         1.0         8
+       17775              Pearson     5          35638         1.0         7
+       17775              Pearson     6          36594         1.0         7
+       17775              Pearson     7          44749         1.0         7
+       17775              Pearson     8          45176         1.0         7
+       17775              Pearson     9           3628         1.0         6
+       17775              Pearson    10           5433         1.0         6
+       21059              Pearson     1          39647         1.0        10
+       21059              Pearson     2           1719         1.0         9
+       21059              Pearson     3           4680         1.0         9
+       21059              Pearson     4          28152         1.0         9
+       21059              Pearson     5          34028         1.0         9
+       21059              Pearson     6          34088         1.0         9
+       21059              Pearson     7          51862         1.0         9
+       21059              Pearson     8           5266         1.0         8
+       21059              Pearson     9           5346         1.0         8
+       21059              Pearson    10           6528         1.0         8
+       21675              Pearson     1          11231         1.0         9
+       21675              Pearson     2          35302         1.0         8
+       21675              Pearson     3          36266         1.0         8
+       21675              Pearson     4           3339         1.0         7
+       21675              Pearson     5           2922         1.0         6
+       21675              Pearson     6           4535         1.0         6
+       21675              Pearson     7           9062         1.0         6
+       21675              Pearson     8          10930         1.0         6
+       21675              Pearson     9          18753         1.0         6
+       21675              Pearson    10          23537         1.0         6
+       40664              Pearson     1          17537         1.0        11
+       40664              Pearson     2          27886         1.0         9
+       40664              Pearson     3          14460         1.0         8
+       40664              Pearson     4          13076         1.0         7
+       40664              Pearson     5          31058         1.0         7
+       40664              Pearson     6          38255         1.0         7
+       40664              Pearson     7          39745         1.0         7
+       40664              Pearson     8          51959         1.0         7
+       40664              Pearson     9           6078         1.0         6
+       40664              Pearson    10           7260         1.0         6
+       49578              Pearson     1          23370         1.0         8
+       49578              Pearson     2          27842         1.0         8
+       49578              Pearson     3          35988         1.0         8
+       49578              Pearson     4          45356         1.0         8
+       49578              Pearson     5          52355         1.0         8
+       49578              Pearson     6          14235         1.0         7
+       49578              Pearson     7          24719         1.0         7
+       49578              Pearson     8          49573         1.0         7
+       49578              Pearson     9           6716         1.0         6
+       49578              Pearson    10           9128         1.0         6
+       53173              Pearson     1            408         1.0        11
+       53173              Pearson     2          52839         1.0        10
+       53173              Pearson     3          15319         1.0         9
+       53173              Pearson     4          23884         1.0         9
+       53173              Pearson     5          47428         1.0         9
+       53173              Pearson     6            869         1.0         8
+       53173              Pearson     7           2125         1.0         8
+       53173              Pearson     8           6622         1.0         8
+       53173              Pearson     9          11104         1.0         8
+       53173              Pearson    10          12481         1.0         8
+Substantial change = at most 4 of the 10 neighbors shared between two methods. Cases found: 75 (at least five, as required); mean shared neighbors - raw vs mcs: 0.43, raw vs pcc: 3.97, mcs vs pcc: 0.00
+ target_user    methods  shared_of_10
+         216 mcs vs pcc             0
+        4397 raw vs mcs             0
+        4397 mcs vs pcc             0
+        4923 raw vs mcs             0
+        4923 mcs vs pcc             0
+        8071 raw vs mcs             0
+        8071 mcs vs pcc             0
+        8251 raw vs mcs             0
+        8251 mcs vs pcc             0
+        9421 raw vs mcs             0
+        9421 mcs vs pcc             0
+        9846 raw vs mcs             0
+        9846 raw vs pcc             0
+        9846 mcs vs pcc             0
+        9892 raw vs mcs             0
+
+DETAILED EXAMPLE 1: target user 216 (mcs vs pcc: 0 of 10 neighbors shared); mean of all 45 training ratings = 3.42
+Neighbor 3729: 3 co-rated books [64, 98, 320]
+  target ratings [4, 4, 4], neighbor ratings [5, 5, 5]
+  raw cosine = 60.00 / (6.93 * 8.66) = 1.00
+  MCS: target mean 3.42, neighbor mean 4.51; centered target [0.58, 0.58, 0.58], centered neighbor [0.49, 0.49, 0.49] -> 1.00
+  Pearson: common means 4.00 and 5.00; centered target [0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 104, mcs 1, pcc not positive
+Neighbor 6072: 6 co-rated books [30, 88, 98, 140, 318, 475]
+  target ratings [2, 3, 4, 3, 3, 3], neighbor ratings [2, 3, 4, 3, 3, 3]
+  raw cosine = 56.00 / (7.48 * 7.48) = 1.00
+  MCS: target mean 3.42, neighbor mean 3.17; centered target [-1.42, -0.42, 0.58, -0.42, -0.42, -0.42], centered neighbor [-1.17, -0.17, 0.83, -0.17, -0.17, -0.17] -> 0.94
+  Pearson: common means 3.00 and 3.00; centered target [-1.0, 0.0, 1.0, 0.0, 0.0, 0.0], centered neighbor [-1.0, 0.0, 1.0, 0.0, 0.0, 0.0] -> 1.00
+  rank among positively similar users: raw 162, mcs 954, pcc 281
+Neighbor 7817: 3 co-rated books [3035, 3158, 4481]
+  target ratings [4, 4, 4], neighbor ratings [5, 5, 5]
+  raw cosine = 60.00 / (6.93 * 8.66) = 1.00
+  MCS: target mean 3.42, neighbor mean 4.61; centered target [0.58, 0.58, 0.58], centered neighbor [0.39, 0.39, 0.39] -> 1.00
+  Pearson: common means 4.00 and 5.00; centered target [0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 206, mcs 3, pcc not positive
+Neighbor 11327: 6 co-rated books [98, 1016, 3035, 3158, 3653, 4481]
+  target ratings [4, 4, 4, 4, 4, 4], neighbor ratings [2, 2, 2, 2, 2, 2]
+  raw cosine = 48.00 / (9.80 * 4.90) = 1.00
+  MCS: target mean 3.42, neighbor mean 2.43; centered target [0.58, 0.58, 0.58, 0.58, 0.58, 0.58], centered neighbor [-0.43, -0.43, -0.43, -0.43, -0.43, -0.43] -> -1.00
+  Pearson: common means 4.00 and 2.00; centered target [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 286, mcs not positive, pcc not positive
+Neighbor 13272: 6 co-rated books [146, 1016, 3158, 3653, 3940, 4481]
+  target ratings [4, 4, 4, 4, 4, 4], neighbor ratings [4, 4, 4, 4, 4, 4]
+  raw cosine = 96.00 / (9.80 * 9.80) = 1.00
+  MCS: target mean 3.42, neighbor mean 4.30; centered target [0.58, 0.58, 0.58, 0.58, 0.58, 0.58], centered neighbor [-0.3, -0.3, -0.3, -0.3, -0.3, -0.3] -> -1.00
+  Pearson: common means 4.00 and 4.00; centered target [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 327, mcs not positive, pcc not positive
+Neighbor 23317: 7 co-rated books [253, 1016, 3035, 3158, 3653, 3940, 4481]
+  target ratings [3, 4, 4, 4, 4, 4, 4], neighbor ratings [2, 5, 5, 5, 5, 5, 5]
+  raw cosine = 126.00 / (10.25 * 12.41) = 0.99
+  MCS: target mean 3.42, neighbor mean 4.31; centered target [-0.42, 0.58, 0.58, 0.58, 0.58, 0.58, 0.58], centered neighbor [-2.31, 0.69, 0.69, 0.69, 0.69, 0.69, 0.69] -> 0.80
+  Pearson: common means 3.86 and 4.57; centered target [-0.86, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14], centered neighbor [-2.57, 0.43, 0.43, 0.43, 0.43, 0.43, 0.43] -> 1.00
+  rank among positively similar users: raw 3855, mcs 2222, pcc 979
+Neighbor 26491: 5 co-rated books [1016, 3035, 3158, 3653, 4481]
+  target ratings [4, 4, 4, 4, 4], neighbor ratings [4, 4, 4, 4, 4]
+  raw cosine = 80.00 / (8.94 * 8.94) = 1.00
+  MCS: target mean 3.42, neighbor mean 3.98; centered target [0.58, 0.58, 0.58, 0.58, 0.58], centered neighbor [0.02, 0.02, 0.02, 0.02, 0.02] -> 1.00
+  Pearson: common means 4.00 and 4.00; centered target [0.0, 0.0, 0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 611, mcs 14, pcc not positive
+Neighbor 39663: 7 co-rated books [64, 88, 1016, 3035, 3158, 3940, 4481]
+  target ratings [4, 3, 4, 4, 4, 4, 4], neighbor ratings [5, 3, 5, 5, 5, 5, 5]
+  raw cosine = 129.00 / (10.25 * 12.61) = 1.00
+  MCS: target mean 3.42, neighbor mean 4.21; centered target [0.58, -0.42, 0.58, 0.58, 0.58, 0.58, 0.58], centered neighbor [0.79, -1.21, 0.79, 0.79, 0.79, 0.79, 0.79] -> 0.96
+  Pearson: common means 3.86 and 4.71; centered target [0.14, -0.86, 0.14, 0.14, 0.14, 0.14, 0.14], centered neighbor [0.29, -1.71, 0.29, 0.29, 0.29, 0.29, 0.29] -> 1.00
+  rank among positively similar users: raw 1669, mcs 821, pcc 1540
+
+DETAILED EXAMPLE 2: target user 4397 (raw vs mcs: 0 of 10 neighbors shared); mean of all 66 training ratings = 3.73
+Neighbor 2789: 3 co-rated books [160, 848, 1557]
+  target ratings [4, 4, 4], neighbor ratings [4, 4, 4]
+  raw cosine = 48.00 / (6.93 * 6.93) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.56; centered target [0.27, 0.27, 0.27], centered neighbor [0.44, 0.44, 0.44] -> 1.00
+  Pearson: common means 4.00 and 4.00; centered target [0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 129, mcs 2, pcc not positive
+Neighbor 4749: 3 co-rated books [38, 227, 1386]
+  target ratings [3, 3, 3], neighbor ratings [3, 3, 3]
+  raw cosine = 27.00 / (5.20 * 5.20) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.29; centered target [-0.73, -0.73, -0.73], centered neighbor [-0.29, -0.29, -0.29] -> 1.00
+  Pearson: common means 3.00 and 3.00; centered target [0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 220, mcs 4, pcc not positive
+Neighbor 5286: 5 co-rated books [143, 227, 487, 1466, 5509]
+  target ratings [5, 3, 3, 4, 4], neighbor ratings [5, 3, 3, 4, 4]
+  raw cosine = 75.00 / (8.66 * 8.66) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.79; centered target [1.27, -0.73, -0.73, 0.27, 0.27], centered neighbor [1.21, -0.79, -0.79, 0.21, 0.21] -> 1.00
+  Pearson: common means 3.80 and 3.80; centered target [1.2, -0.8, -0.8, 0.2, 0.2], centered neighbor [1.2, -0.8, -0.8, 0.2, 0.2] -> 1.00
+  rank among positively similar users: raw 247, mcs 1004, pcc 306
+Neighbor 6257: 6 co-rated books [61, 143, 267, 440, 2234, 4725]
+  target ratings [4, 5, 5, 4, 4, 4], neighbor ratings [4, 5, 5, 4, 4, 4]
+  raw cosine = 114.00 / (10.68 * 10.68) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.65; centered target [0.27, 1.27, 1.27, 0.27, 0.27, 0.27], centered neighbor [0.35, 1.35, 1.35, 0.35, 0.35, 0.35] -> 1.00
+  Pearson: common means 4.33 and 4.33; centered target [-0.33, 0.67, 0.67, -0.33, -0.33, -0.33], centered neighbor [-0.33, 0.67, 0.67, -0.33, -0.33, -0.33] -> 1.00
+  rank among positively similar users: raw 282, mcs 934, pcc 351
+Neighbor 14077: 3 co-rated books [38, 227, 1386]
+  target ratings [3, 3, 3], neighbor ratings [3, 3, 3]
+  raw cosine = 27.00 / (5.20 * 5.20) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.75; centered target [-0.73, -0.73, -0.73], centered neighbor [-0.75, -0.75, -0.75] -> 1.00
+  Pearson: common means 3.00 and 3.00; centered target [0.0, 0.0, 0.0], centered neighbor [0.0, 0.0, 0.0] -> undefined (zero denominator)
+  rank among positively similar users: raw 589, mcs 16, pcc not positive
+Neighbor 28246: 6 co-rated books [143, 267, 1252, 2777, 3528, 5623]
+  target ratings [5, 5, 4, 4, 4, 4], neighbor ratings [5, 5, 4, 4, 4, 4]
+  raw cosine = 114.00 / (10.68 * 10.68) = 1.00
+  MCS: target mean 3.73, neighbor mean 3.83; centered target [1.27, 1.27, 0.27, 0.27, 0.27, 0.27], centered neighbor [1.17, 1.17, 0.17, 0.17, 0.17, 0.17] -> 1.00
+  Pearson: common means 4.33 and 4.33; centered target [0.67, 0.67, -0.33, -0.33, -0.33, -0.33], centered neighbor [0.67, 0.67, -0.33, -0.33, -0.33, -0.33] -> 1.00
+  rank among positively similar users: raw 1169, mcs 1030, pcc 1401
+
+Prediction performance, k = 10 (test set; E = all eligible requested test predictions):
+MAE/RMSE are computed on the evaluated predictions T of each method; *_common_pairs use the 689 test pairs predicted by all three methods.
+              method  eligible  predicted  coverage_%  MAE  RMSE  MAE_common_pairs  RMSE_common_pairs
+          raw cosine       689        689       100.0 0.71  0.94              0.71               0.94
+mean-centered cosine       689        689       100.0 0.63  0.85              0.63               0.85
+             Pearson       689        689       100.0 0.67  0.87              0.67               0.87
+
+Q2.1 - Can raw cosine be close to +1 while Pearson is strongly negative?
+Yes. Raw cosine does not remove the means: with all-positive ratings the vectors point in similar directions even when the users rank the books in opposite order. Pearson subtracts the co-rated means, so only the opposite deviations remain.
+Constructed example: u = (5, 4, 5, 4), v = (4, 5, 4, 5): raw cosine = 0.98, Pearson = -1.00.
+In the data: 45842 target-candidate pairs with at least 3 co-rated books have raw cosine >= 0.95 and Pearson <= -0.5.
+Example: target 53173 and user 30800, co-rated ratings [4, 4, 4, 4, 4, 5, 4, 4, 4, 4, 4, 4] vs [5, 5, 5, 5, 5, 3, 5, 5, 5, 5, 5, 5]: raw cosine 0.98, MCS -0.53, Pearson -1.00.
+
+Q2.2 - Does mean-centering always improve prediction accuracy?
+No. On the common test pairs, mean-centered cosine has lower MAE than raw cosine for 23 of 30 target users and higher MAE for 7 users; overall MAE raw 0.71, MCS 0.63, Pearson 0.67.
+Example: target 9892 (MAE raw 0.60, MCS 0.73), mean rating 3.88, rating standard deviation 1.06, 49 training ratings.
+Possible reasons: the user's own mean is a noisy baseline when the user's ratings vary little or the history is short, and neighbors' deviations can be small or based on few co-rated books, so adding them to the mean adds noise instead of information; the mean rating of the dataset is high (3.92), so raw predictions can already be close to the actual ratings.
+
+Q2.3 - Can changing the similarity measure alter the neighbor ranking without changing the predicted rating?
+Yes. The prediction is a weighted average of the neighbors' ratings (or deviations); if every contributing neighbor supplies the same value, or only one neighbor contributes, the weights cancel and any reordering leaves the prediction unchanged.
+Numerical example: neighbors A and B both rated the book 4; weights (0.9, 0.7) give (0.9*4 + 0.7*4) / 1.6 = 4.00, and the reversed weights (0.7, 0.9) give the same 4.00 although the ranking is reversed.
+In the data: 26 (pair, method pair) combinations have different ordered neighbor lists but predictions equal within 0.005 (identical neighbor ratings or offsetting differences).
+Example: test pair (target 4397, book 437), raw vs mcs: predictions 4.40 and 4.40, neighbors [6257, 5215, 6282, 16115, 19035, 44569, 1780, 3070, 4042, 7230] vs [323, 6041, 38710, 5215, 3166, 7948, 8850, 10275, 12519, 14041].
+
+CASE STUDY 2 - THE DISCOUNT FACTOR
+Share of eligible target-candidate pairs with at least beta co-rated books (meaningfulness of beta): beta=5: 39.02%, beta=10: 6.60%, beta=20: 0.11%, beta=40: 0.00%; maximum overlap = 43. All four values are tested.
+Neighbors replaced in the top-10 lists after discounting (percent, mean over the 30 targets; per-target values in case2_neighbor_replacement.csv):
+          similarity  beta  mean_replaced  min_replaced  max_replaced  reordered
+             Pearson     5           0.00           0.0           0.0          0
+             Pearson    10          81.00          30.0         100.0         40
+             Pearson    20          94.33          60.0         100.0         14
+             Pearson    40          94.33          60.0         100.0         14
+mean-centered cosine     5          65.33           0.0         100.0          0
+mean-centered cosine    10          96.33          60.0         100.0          9
+mean-centered cosine    20          98.00          90.0         100.0          4
+mean-centered cosine    40          98.00          90.0         100.0          4
+          raw cosine     5           3.67           0.0          40.0          0
+          raw cosine    10          88.33           0.0         100.0          0
+          raw cosine    20         100.00         100.0         100.0          0
+          raw cosine    40         100.00         100.0         100.0          0
+Validation MAE on the 543 validation pairs predicted for every beta - raw cosine: beta=5: 0.70, beta=10: 0.71, beta=20: 0.75, beta=40: 0.75 -> best beta = 5
+Validation MAE on the 543 validation pairs predicted for every beta - mean-centered cosine: beta=5: 0.60, beta=10: 0.60, beta=20: 0.60, beta=40: 0.60 -> best beta = 40
+Validation MAE on the 543 validation pairs predicted for every beta - Pearson: beta=5: 0.66, beta=10: 0.63, beta=20: 0.63, beta=40: 0.62 -> best beta = 40
+Selection criterion: the beta with the lowest validation MAE on the validation pairs predicted under all four betas (ties: smaller beta); the test set was not used for selection.
+Results for every threshold (beta = none is the undiscounted baseline); validation columns are used for selection, test columns are for reporting; *_common_pairs use the test pairs predicted under every setting of that similarity:
+          similarity beta  val_predicted  val_coverage_%  val_MAE  val_RMSE  test_eligible  test_predicted  test_coverage_%  test_MAE  test_RMSE  hard_threshold_coverage_%  selected_on_validation  test_MAE_common_pairs  test_RMSE_common_pairs
+          raw cosine none            543           100.0     0.70      0.91            689             689            100.0      0.71       0.94                        NaN                   False                   0.71                    0.94
+          raw cosine    5            543           100.0     0.70      0.91            689             689            100.0      0.72       0.93                      99.85                    True                   0.72                    0.93
+          raw cosine   10            543           100.0     0.71      0.92            689             689            100.0      0.73       0.95                      94.34                   False                   0.73                    0.95
+          raw cosine   20            543           100.0     0.75      0.95            689             689            100.0      0.76       0.97                      36.87                   False                   0.76                    0.97
+          raw cosine   40            543           100.0     0.75      0.95            689             689            100.0      0.75       0.95                       1.74                   False                   0.75                    0.95
+mean-centered cosine none            543           100.0     0.63      0.82            689             689            100.0      0.63       0.85                        NaN                   False                   0.63                    0.85
+mean-centered cosine    5            543           100.0     0.60      0.79            689             689            100.0      0.59       0.80                      99.85                   False                   0.59                    0.80
+mean-centered cosine   10            543           100.0     0.60      0.79            689             689            100.0      0.59       0.80                      93.18                   False                   0.59                    0.80
+mean-centered cosine   20            543           100.0     0.60      0.77            689             689            100.0      0.59       0.80                      34.25                   False                   0.59                    0.80
+mean-centered cosine   40            543           100.0     0.60      0.78            689             689            100.0      0.59       0.80                       1.74                    True                   0.59                    0.80
+             Pearson none            543           100.0     0.67      0.85            689             689            100.0      0.67       0.87                        NaN                   False                   0.67                    0.87
+             Pearson    5            543           100.0     0.66      0.85            689             689            100.0      0.65       0.84                      99.85                   False                   0.65                    0.84
+             Pearson   10            543           100.0     0.63      0.81            689             689            100.0      0.63       0.82                      92.74                   False                   0.63                    0.82
+             Pearson   20            543           100.0     0.63      0.80            689             689            100.0      0.63       0.81                      33.38                   False                   0.63                    0.81
+             Pearson   40            543           100.0     0.62      0.80            689             689            100.0      0.63       0.82                       1.74                    True                   0.63                    0.82
+
+Effect of discounting on negative and undefined similarities:
+          similarity  beta  negative_pairs  mean_before  mean_after  mean_abs_before  mean_abs_after  became_positive  in_top10_after  undefined_pairs
+          raw cosine     5               0          NaN         NaN              NaN             NaN                0               0                0
+          raw cosine    10               0          NaN         NaN              NaN             NaN                0               0                0
+          raw cosine    20               0          NaN         NaN              NaN             NaN                0               0                0
+          raw cosine    40               0          NaN         NaN              NaN             NaN                0               0                0
+mean-centered cosine     5          402515        -0.46       -0.30             0.46            0.30                0               0             8432
+mean-centered cosine    10          402515        -0.46       -0.17             0.46            0.17                0               0             8432
+mean-centered cosine    20          402515        -0.46       -0.09             0.46            0.09                0               0             8432
+mean-centered cosine    40          402515        -0.46       -0.04             0.46            0.04                0               0             8432
+             Pearson     5          254646        -0.55       -0.39             0.55            0.39                0               0           302721
+             Pearson    10          254646        -0.55       -0.23             0.55            0.23                0               0           302721
+             Pearson    20          254646        -0.55       -0.11             0.55            0.11                0               0           302721
+             Pearson    40          254646        -0.55       -0.06             0.55            0.06                0               0           302721
+Raw cosine of positive ratings is never negative (0 negative pairs above). Handling: undefined similarities (zero denominator) stay NaN and are never neighbors; only similarities > 0 are selected, so negative similarities are excluded from neighbor selection and prediction both before and after discounting (DS > 0 never changes a sign).
+
+Examples where discounting (the validation-selected beta, k = 10) improves or worsens the test prediction:
+raw cosine (beta = 5): improved 281, worsened 275, unchanged 133 of 689 pairs predicted both ways.
+mean-centered cosine (beta = 40): improved 371, worsened 317, unchanged 1 of 689 pairs predicted both ways.
+Pearson (beta = 40): improved 366, worsened 323, unchanged 0 of 689 pairs predicted both ways.
+          similarity  beta   effect  target_user  book_id  actual  prediction_before  prediction_after  abs_error_before  abs_error_after
+          raw cosine     5 improved        23442     1566     5.0               3.30              4.40              1.70             0.60
+          raw cosine     5 improved         9421      910     5.0               3.50              4.60              1.50             0.40
+          raw cosine     5 worsened        29424      180     3.0               3.20              4.60              0.20             1.60
+          raw cosine     5 worsened         4923      732     4.0               3.70              2.80              0.30             1.20
+mean-centered cosine    40 improved        43543       53     2.0               3.92              2.73              1.92             0.73
+mean-centered cosine    40 improved        27544       56     1.0               3.58              2.42              2.58             1.42
+mean-centered cosine    40 worsened        40664       44     4.0               3.75              2.15              0.25             1.85
+mean-centered cosine    40 worsened        34573     4194     4.0               4.05              4.95              0.05             0.95
+             Pearson    40 improved        16829       47     3.0               4.96              3.44              1.96             0.44
+             Pearson    40 improved        16829      727     2.0               3.73              2.57              1.73             0.57
+             Pearson    40 worsened        40664       44     4.0               4.16              2.59              0.16             1.41
+             Pearson    40 worsened         8251      248     2.0               2.44              3.61              0.44             1.61
+
+Q2.4 - Can discounting reduce the absolute value of a negative similarity while increasing its numerical value?
+Yes. With DS = min(n / beta, 1) in (0, 1], sim' = sim * DS. Example: sim = -0.80, n = 2, beta = 10: DS = 0.20, sim' = -0.16; |sim| falls from 0.80 to 0.16 while the value rises from -0.80 to -0.16.
+Effect on ranking: a poorly supported strongly negative neighbor moves toward 0 and ranks above a well-supported mildly negative one; the sign never changes, so no negative neighbor enters a top-10 list, since only positive similarities are selected (in the data: 0 negative pairs became positive or entered a top-10 list).
+
+Q2.5 - Why might a larger beta reduce prediction coverage even if it improves the reliability of selected neighbors?
+Multiplicative discounting keeps every positive similarity positive, so coverage stays at the undiscounted level in this implementation (raw cosine 100.00%, mean-centered cosine 100.00%, Pearson 100.00%). Coverage falls when significance weighting is applied as a threshold that removes neighbors with fewer than beta co-rated books: a larger beta leaves fewer neighbors, and a requested book may then have no remaining neighbor who rated it.
+Test coverage if neighbors with fewer than beta co-rated books are removed:
+          similarity beta  hard_threshold_coverage_%
+          raw cosine    5                      99.85
+          raw cosine   10                      94.34
+          raw cosine   20                      36.87
+          raw cosine   40                       1.74
+mean-centered cosine    5                      99.85
+mean-centered cosine   10                      93.18
+mean-centered cosine   20                      34.25
+mean-centered cosine   40                       1.74
+             Pearson    5                      99.85
+             Pearson   10                      92.74
+             Pearson   20                      33.38
+             Pearson   40                       1.74
+
+Q2.6 - Can the optimal beta differ between cosine similarity and Pearson correlation?
+Yes. Validation-selected betas: raw cosine = 5, mean-centered cosine = 40, Pearson = 40. They differ here. Raw cosine is high for most pairs because all ratings are positive, whereas Pearson centers on the co-rated means and is undefined for flat rating patterns (31.46% of eligible pairs here), so the similarity distributions, and the overlap at which each becomes reliable, differ.
+
+Q2.7 - Can a neighbor with lower original similarity become more influential after discounting?
+Yes. Neighbor A: sim 0.95, n = 2; neighbor B: sim 0.80, n = 20; beta = 20: DS(A) = 0.10, DS(B) = 1.00; discounted 0.10 vs 0.80. Weight shares in the prediction: before A 54.29% and B 45.71%; after A 10.61% and B 89.39%.
+In the data: discounting reordered retained top-10 neighbors in 51 of 360 (target, similarity, beta) lists.
+
+CASE STUDY 3 - NEIGHBORHOOD SIZE VERSUS PREDICTION QUALITY
+raw cosine: validation MAE undiscounted 0.70 vs discounted (beta = 5) 0.70 -> best-performing configuration: undiscounted
+mean-centered cosine: validation MAE undiscounted 0.63 vs discounted (beta = 40) 0.60 -> best-performing configuration: beta = 40
+Pearson: validation MAE undiscounted 0.67 vs discounted (beta = 40) 0.62 -> best-performing configuration: beta = 40
+Neighborhood size comparison (validation columns for the recommendation, test columns for reporting):
+          similarity beta  k  val_predicted  val_coverage_%  val_MAE  val_RMSE  test_eligible  test_predicted  test_coverage_%  test_MAE  test_RMSE  mean_neighbors_used  pct_pairs_with_fewer_than_k  pct_pairs_same_neighbors_as_previous_k
+          raw cosine none  5            543           100.0     0.73      0.95            689             689            100.0      0.71       0.95                 5.00                         0.00                                     NaN
+          raw cosine none 10            543           100.0     0.70      0.91            689             689            100.0      0.71       0.94                10.00                         0.00                                    0.00
+          raw cosine none 20            543           100.0     0.69      0.88            689             689            100.0      0.71       0.92                20.00                         0.00                                    0.00
+          raw cosine none 40            543           100.0     0.69      0.89            689             689            100.0      0.71       0.92                39.98                         0.73                                    0.00
+mean-centered cosine   40  5            543           100.0     0.62      0.81            689             689            100.0      0.63       0.83                 5.00                         0.00                                     NaN
+mean-centered cosine   40 10            543           100.0     0.60      0.78            689             689            100.0      0.59       0.80                10.00                         0.00                                    0.00
+mean-centered cosine   40 20            543           100.0     0.58      0.76            689             689            100.0      0.58       0.79                19.99                         0.29                                    0.00
+mean-centered cosine   40 40            543           100.0     0.57      0.76            689             689            100.0      0.58       0.79                39.56                         5.08                                    0.29
+             Pearson   40  5            543           100.0     0.67      0.85            689             689            100.0      0.65       0.86                 5.00                         0.15                                     NaN
+             Pearson   40 10            543           100.0     0.62      0.80            689             689            100.0      0.63       0.82                 9.97                         0.87                                    0.15
+             Pearson   40 20            543           100.0     0.60      0.78            689             689            100.0      0.61       0.80                19.78                         3.92                                    0.87
+             Pearson   40 40            543           100.0     0.60      0.77            689             689            100.0      0.61       0.80                38.11                        11.61                                    4.35
+Users for whom increasing k worsens prediction accuracy (test MAE on the pairs predicted for every k; full table in case3_user_level.csv):
+                      worse_k5_to_k40  worse_at_some_increase
+similarity                                                   
+Pearson                             8                      24
+mean-centered cosine                6                      19
+raw cosine                         13                      26
+similarity  target_user  pairs  MAE_k5  MAE_k40
+raw cosine        10705     15    0.87     0.87
+raw cosine        24329     15    0.65     0.70
+raw cosine        39835     10    0.58     0.65
+raw cosine        40879     25    0.54     0.72
+raw cosine         8251     23    1.22     1.29
+raw cosine         9421     14    0.71     0.73
+raw cosine        23442     23    0.63     0.86
+raw cosine        34573     25    0.86     0.86
+raw cosine         9846     23    0.63     0.80
+raw cosine        16829     26    0.85     0.87
+More neighbors do not always give more evidence: coverage is identical for every k (a requested book needs only one positive neighbor who rated it), and the table shows the mean number of neighbors actually used and the share of predictions where fewer than k neighbors had rated the book or where raising k added no neighbor.
+Recommendation: k = 40, the neighborhood size with the lowest mean validation MAE over the three configurations (k=5: 0.67, k=10: 0.64, k=20: 0.63, k=40: 0.62). Trade-off on the test set - raw cosine: MAE 0.71 at k = 40 versus 0.71 at k = 5 and 0.71 at k = 40; mean-centered cosine: MAE 0.58 at k = 40 versus 0.63 at k = 5 and 0.58 at k = 40; Pearson: MAE 0.61 at k = 40 versus 0.65 at k = 5 and 0.61 at k = 40; a larger k costs more similarity lookups per prediction without raising coverage.
+
+Q2.8 - Can discounting reduce the absolute value of a negative similarity while increasing its numerical value? Explain the effect on neighbor ranking.
+The printed Q2.8 repeats Q2.4, so the answer is the same: yes (e.g. -0.80 becomes -0.16 with DS = 0.20); the value rises while |sim| falls, such neighbors move toward 0 in a ranking but stay negative and are never selected.

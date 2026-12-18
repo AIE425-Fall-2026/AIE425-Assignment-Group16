@@ -1,0 +1,207 @@
+Ratings loaded from: C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\dataset\ratings.csv
+No duplicate user-book rows and no invalid ratings were found.
+No dataset/books.csv found, book ids are shown instead of titles.
+Rows (observed ratings): 5,976,479
+Unique users: 53,424
+Unique books: 10,000
+   user_id  book_id  rating
+0        1      258     5.0
+1        2     4081     4.0
+2        2      260     5.0
+3        2     9296     5.0
+4        2     2318     3.0
+Per-user statistics (first rows):
+         ratings_count  average_rating
+user_id                               
+1                  117        3.589744
+2                   65        4.415385
+3                   91        1.736264
+4                  134        3.768657
+5                  100        4.040000
+Per-book statistics (first rows):
+         ratings_count  average_rating
+book_id                               
+1                22806        4.279707
+2                21850        4.351350
+3                16931        3.214341
+4                19088        4.329369
+5                16604        3.772224
+Summary of ratings per user and per book:
+       ratings per user  ratings per book
+count      53424.000000      10000.000000
+mean         111.868804        597.647900
+std           26.071224       1267.289788
+min           19.000000          8.000000
+25%           96.000000        155.000000
+50%          111.000000        248.000000
+75%          128.000000        503.000000
+max          200.000000      22806.000000
+Global rating distribution:
+          count  percentage
+rating                     
+1.0      124195    2.078063
+2.0      359257    6.011182
+3.0     1370916   22.938523
+4.0     2139018   35.790605
+5.0     1983093   33.181628
+Global average rating: 3.9199
+Saved the three tables to C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\section1_part1
+m (users)                 = 53,424
+n (books)                 = 10,000
+N_r (observed ratings)    = 5,976,479
+Possible ratings (m x n)  = 534,240,000
+Density                   = 1.118688%
+Sparsity                  = 98.881312%
+Density + Sparsity        = 100.000000%
+Missing (unrated) user-book cells: 528,263,521 (98.8813% of the matrix)
+Observed + missing = 534,240,000  ->  equals m x n: True
+Most books rated by a single user: 200 of 10,000 (2.00%)
+Most users who rated a single book: 22,806 of 53,424 (42.69%)
+Users with at least one missing entry: 53,424 of 53,424
+Books with at least one missing entry: 10,000 of 10,000
+           Property            Minimum requirement                          This dataset Satisfied
+0             Users                          1,000                                53,424       Yes
+1             Items                            500                                10,000       Yes
+2  Observed ratings                        100,000                             5,976,479       Yes
+3      Rating scale  Numerical, convertible to 1-5                        numerical, 1-5       Yes
+4     Rating matrix   Must contain missing entries  528,263,521 missing entries (98.88%)       Yes
+All dataset selection criteria are satisfied.
+Figure saved: C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\figures\global_rating_distribution.png
+          count  percentage
+rating                     
+1.0      124195    2.078063
+2.0      359257    6.011182
+3.0     1370916   22.938523
+4.0     2139018   35.790605
+5.0     1983093   33.181628
+Most common rating: 4
+Ratings of 4 or 5: 68.97%   |   ratings of 1 or 2: 8.09%
+Skewness of the ratings: -0.722
+Verdict: Neither U- nor J-shaped: a single peak at 4 with a long tail towards low ratings (negatively / left skewed).
+Interpretation: the distribution is not J-shaped (the count does not keep rising to 5) and not U-shaped; 69.0% of the ratings are 4 or 5, so most users rate positively and a high rating alone says little about a book - this is the positivity bias that later inflates raw cosine similarity.
+Books in the top 10%: 1,000 of 10,000
+Ratings received by those books: 3,179,650 of 5,976,479
+Share of all observed ratings: 53.20%
+Share left for the other 90% of books: 46.80%
+           title  ratings_count  average_rating
+book_id                                        
+1         book 1          22806        4.279707
+2         book 2          21850        4.351350
+4         book 4          19088        4.329369
+3         book 3          16931        3.214341
+5         book 5          16604        3.772224
+17       book 17          16549        4.133422
+20       book 20          15953        3.853131
+18       book 18          15855        4.418732
+23       book 23          15657        4.229418
+7         book 7          15558        4.148477
+                users  percentage_of_users
+rater_category                            
+Strict            964             1.804432
+Moderate        29835            55.845687
+Generous        22625            42.349880
+Average of all user averages: 3.929
+                number_of_users  average_ratings_per_user  median_ratings_per_user  total_ratings  mean_user_rating  user_percentage  share_of_all_ratings
+rater_category                                                                                                                                            
+Strict                      964                111.466805                    111.0         107454          2.709385         1.804432              1.797948
+Moderate                  29835                113.692140                    112.0        3392005          3.655733        55.845687             56.755909
+Generous                  22625                109.481547                    108.0        2477020          4.340163        42.349880             41.446142
+Figure saved: C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\figures\user_activity_vs_average_rating.png
+Ratings per user range from 19 to 200
+Pearson correlation:  -0.0825
+Spearman correlation: -0.0991
+Trend line: average rating changes by -0.271 for every 10x increase in ratings
+Variance of average rating explained by activity (r squared): 0.68%
+Average rating by activity group (least active -> most active):
+                users  fewest_ratings  most_ratings  mean_of_user_averages
+ratings_count                                                             
+(18.999, 92.0]  10910              19            92               3.993195
+(92.0, 105.0]   10821              93           105               3.949326
+(105.0, 117.0]  10947             106           117               3.922293
+(117.0, 133.0]  10510             118           133               3.903133
+(133.0, 200.0]  10236             134           200               3.870277
+Reading: a very weak negative relationship.
+Interpretation: activity explains almost nothing about how high a user rates, so heavy and light raters can be compared without a strong activity bias.
+Users with at least 50 ratings: 52,525 of 53,424
+Windows searched: 204, trios checked: 368,608
+Selected users: [47751, 21499, 50172]
+Spread of their averages: 0.0071
+Largest pairwise Jaccard overlap of rated books: 0.0136
+Smallest pairwise distance between rating distributions: 0.643
+The three selected users:
+         ratings_count  average_rating  rating_std  pct_1_star  pct_2_star  pct_3_star  pct_4_star  pct_5_star
+user_id                                                                                                       
+47751              139           3.108       0.334       0.000       0.719      87.770      11.511         0.0
+21499              140           3.114       1.352      17.143      19.286      13.571      35.000        15.0
+50172               84           3.107       1.982      46.429       0.000       0.000       3.571        50.0
+Pairwise comparison:
+   user_a  user_b  books_rated_by_both  jaccard_overlap  avg_rating_gap_on_shared_books  distribution_distance
+0   47751   21499                    1           0.0036                           0.000                  0.742
+1   47751   50172                    0           0.0000                             NaN                  0.964
+2   21499   50172                    3           0.0136                           1.333                  0.643
+Figure saved: C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\figures\same_average_different_behaviour.png
+    user_id           side  rating  book_id      title
+0     47751   Lowest-rated     2.0     1403  book 1403
+1     47751   Lowest-rated     3.0       28    book 28
+2     47751   Lowest-rated     3.0      123   book 123
+3     47751   Lowest-rated     3.0      145   book 145
+4     47751   Lowest-rated     3.0      168   book 168
+5     47751  Highest-rated     4.0       72    book 72
+6     47751  Highest-rated     4.0      295   book 295
+7     47751  Highest-rated     4.0      731   book 731
+8     47751  Highest-rated     4.0      739   book 739
+9     47751  Highest-rated     4.0      785   book 785
+10    21499   Lowest-rated     1.0        7     book 7
+11    21499   Lowest-rated     1.0       29    book 29
+12    21499   Lowest-rated     1.0       44    book 44
+13    21499   Lowest-rated     1.0       63    book 63
+14    21499   Lowest-rated     1.0       70    book 70
+15    21499  Highest-rated     5.0       93    book 93
+16    21499  Highest-rated     5.0      115   book 115
+17    21499  Highest-rated     5.0      217   book 217
+18    21499  Highest-rated     5.0      291   book 291
+19    21499  Highest-rated     5.0      385   book 385
+20    50172   Lowest-rated     1.0        3     book 3
+21    50172   Lowest-rated     1.0       18    book 18
+22    50172   Lowest-rated     1.0       24    book 24
+23    50172   Lowest-rated     1.0       27    book 27
+24    50172   Lowest-rated     1.0       41    book 41
+25    50172  Highest-rated     5.0      192   book 192
+26    50172  Highest-rated     5.0      474   book 474
+27    50172  Highest-rated     5.0      510   book 510
+28    50172  Highest-rated     5.0      528   book 528
+29    50172  Highest-rated     5.0     1023  book 1023
+Share of 4-5 star ratings in the whole dataset: 68.97%
+Overall standard deviation of ratings: 0.991
+Average standard deviation of ratings for the SAME book (books with 100+ ratings): 0.930
+Share of rating variance explained by knowing the book: 7.7%
+Share of rating variance still unexplained (users disagree about the same book): 92.3%
+
+User averages: mean 3.929, std 0.450
+Middle 50% of users average between 3.63 and 4.22
+Task 8 trio: averages differ by only 0.0071, but they share at most 1.4% of their rated books
+Q1.1 answer: no. A distribution concentrated on high ratings only says that ratings are high on average; the share of rating variance explained by knowing the book is small and ratings of the same book still vary, so users with high ratings can still like different books.
+        User A  User B
+Book 1       5       1
+Book 2       5       1
+Book 3       1       5
+Book 4       1       5
+Average rating  - User A: 3.0, User B: 3.0
+Pearson correlation on the same books: -1.00
+Cosine similarity on raw ratings:      0.38
+Q1.2 answer: yes. Both users average 3.0 and have identical rating counts, yet Pearson is -1.00 while the raw cosine is still positive: the average hides opposite preferences, so a collaborative filter that trusts averages or raw cosine would treat opposite users as similar.
+Typical standard deviation of ratings for one book: 0.930
+Rough normal approximation, only meant as an illustration (it is very crude for 2 ratings):
+  5.0 from 2 users: standard error ~ 0.66, rough 95% range 3.71 to 5.00
+  4.3 from 500 users: standard error ~ 0.04, rough 95% range 4.22 to 4.38
+Books with 500+ ratings: 2,526
+Their real averages: mean 3.91, and only 0.8% of them have a real average of 4.5 or more
+   ratings used per book  mean absolute error  % books averaging exactly 5.0  % books averaging 4.5 or more
+0                      2                0.532                          10.81                          33.85
+1                     10                0.234                           0.04                           7.92
+2                     50                0.103                           0.00                           1.58
+3                    200                0.047                           0.00                           1.03
+
+Q1.3 answer: no. An average of 5.0 from two users has a large standard error and the sampling table above shows that averages based on 2 ratings are often exactly 5.0 or far from the true average, whereas 4.3 from 500 users is a stable estimate. Only the 500-user average can be trusted as a level; the 2-user product may still be better or worse - that cannot be concluded.
+
+Diagnostic summary: ratings are positive-skewed, the matrix is extremely sparse, a few books collect a large share of all ratings and users with the same average can have very different histories; similarity measures therefore need centering and an overlap-based reliability weight in the next sections.

@@ -1,0 +1,13 @@
+SECTION 3 PART 1 - CLUSTERING-BASED COLLABORATIVE FILTERING
+Seed=425; user/item subset=1800/1200; train=184879; test=5000.
+Similarity: mean-centered cosine on co-rated items, at least 2 co-ratings, positive similarities only; k is a maximum of 10.
+Global baseline: MAE=0.70374, RMSE=0.90296, coverage=0.9818.
+K selection: inspect elbow WCSS and sampled silhouette in saved plots; best sampled silhouette among tested K=10.
+Missing predictions are excluded from MAE/RMSE and counted in coverage. Clustering features use training ratings only.
+
+ K        WCSS  silhouette_sampled  cluster_fit_seconds  global_similarity_seconds  within_cluster_similarity_seconds  global_MAE  global_RMSE  global_coverage  cluster_MAE  cluster_RMSE  cluster_coverage  cluster_prediction_seconds_included_in_total
+ 5 1642.838867            0.013170             0.268406                   0.894947                           0.237646     0.70374     0.902959           0.9818     0.715171      0.915666            0.9804                                           NaN
+10 1607.022949            0.013957             0.179763                   0.894947                           0.147943     0.70374     0.902959           0.9818     0.730834      0.933631            0.9754                                           NaN
+20 1573.137451           -0.001914             0.202422                   0.894947                           0.110158     0.70374     0.902959           0.9818     0.742143      0.948394            0.9636                                           NaN
+
+Runtime=7.3s. Results and figures are in C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 3 results.

@@ -1,0 +1,7 @@
+family,similarity,5,10,20,40
+item-based,Pearson,59.5,2.5,0.0,0.0
+item-based,adjusted cosine,50.5,7.0,1.5,0.5
+item-based,raw cosine,44.0,0.5,0.0,0.0
+user-based,Pearson,100.0,19.0,5.666666666666671,5.666666666666671
+user-based,mean-centered cosine,34.66666666666667,3.6666666666666714,2.0,2.0
+user-based,raw cosine,96.33333333333333,11.666666666666671,0.0,0.0

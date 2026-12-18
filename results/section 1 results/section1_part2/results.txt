@@ -1,0 +1,203 @@
+Cleaning: 5,976,479 rows, 0 invalid rows removed (missing or rating not an integer in 1-5), 0 duplicate user-book rows removed (the last record is kept); 5,976,479 ratings remain.
+Random seed 425; test ratings are drawn at random without replacement, skipping a rating if its user or book would have no other rating left; validation is drawn from the remainder the same way, so every user and book keeps at least one training rating.
+Split loaded from C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\shared_setup\split_assignments.csv
+            required   actual  share_%
+training     3824946  3824946     64.0
+validation    956237   956237     16.0
+test         1195296  1195296     20.0
+total        5976479  5976479    100.0
+Training matrix: 53,424 users x 10,000 books, 3,824,946 observed ratings
+Target users loaded from C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\shared_setup\target_users.csv
+    user_id activity_group  training_ratings  test_ratings
+0       216            Low                45            24
+1      9892            Low                49            22
+2     10705            Low                32            15
+3     21575            Low                63            27
+4     24329            Low                44            15
+5     27544            Low                59            29
+6     29424            Low                61            20
+7     39835            Low                61            10
+8     40879            Low                63            25
+9     43543            Low                50            20
+10     4397         Medium                66            17
+11     8251         Medium                68            23
+12     9421         Medium                77            14
+13    12393         Medium                73            27
+14    18810         Medium                75            15
+15    21879         Medium                67            20
+16    23442         Medium                68            23
+17    34573         Medium                72            25
+18    38455         Medium                69            18
+19    53016         Medium                74            29
+20     4923           High                85            19
+21     8071           High                83            28
+22     9846           High                79            23
+23    16829           High                86            26
+24    17775           High                81            18
+25    21059           High                91            32
+26    21675           High               100            22
+27    40664           High                81            23
+28    49578           High                85            44
+29    53173           High               108            36
+
+EQUATIONS
+Raw cosine over the co-rated items P = I_u and I_v:  cos(u,v) = sum_p(r_up * r_vp) / ( sqrt(sum_p r_up^2) * sqrt(sum_p r_vp^2) ),  p in P.
+It uses co-rated items only and raw ratings (no mean-centering). It is defined only when |P| >= 1 and both square roots are > 0; otherwise it is
+undefined (NaN), counted, reported and excluded - never set to 0. Undefined cosine values found: 0 of 1,257,695 pairs.
+Jaccard on the complete training rated-item sets:  J(u,v) = |I_u and I_v| / |I_u or I_v| = |P| / (|I_u| + |I_v| - |P|).
+Implementation: the sums in these equations are computed with sparse matrix products (scipy.sparse is used only for storage and matrix multiplication); no library similarity function is used.
+For integer ratings |a - b| = a + b - 2*min(a,b) and min(a,b) = sum over k = 1..5 of [a >= k][b >= k], which gives the agreement sums on the co-rated items without a pair loop.
+Rating agreement on common items:  mean over p in P of |r_up - r_vp|.  Missing ratings are never treated as zero: every sum runs over observed ratings only.
+
+TASK 1 - Co-rated items between each target user and every eligible candidate neighbor
+(eligible candidate = any other user with at least one co-rated training item)
+All 30 target users are listed; target users with no eligible candidate: 0 (statistics left as NaN).
+        activity_group  training_ratings  eligible_candidates  mean_co_rated  median_co_rated  max_co_rated
+user_id                                                                                                    
+216                Low                45                27826           1.98              2.0            12
+9892               Low                49                41746           3.38              3.0            17
+10705              Low                32                45398           3.30              3.0            14
+21575              Low                63                37327           2.51              2.0            14
+24329              Low                44                42196           3.50              3.0            16
+27544              Low                59                43972           3.87              3.0            19
+29424              Low                61                43741           4.21              3.0            21
+39835              Low                61                41420           2.88              2.0            14
+40879              Low                63                37294           2.88              2.0            23
+43543              Low                50                40762           3.08              3.0            14
+4397            Medium                66                31743           2.05              2.0            11
+8251            Medium                68                47131           5.30              5.0            30
+9421            Medium                77                42083           3.69              3.0            21
+12393           Medium                73                42212           3.34              3.0            20
+18810           Medium                75                42176           2.57              2.0            13
+21879           Medium                67                40250           2.23              2.0            14
+23442           Medium                68                40397           3.07              2.0            17
+34573           Medium                72                43710           3.11              3.0            19
+38455           Medium                69                46746           3.95              3.0            21
+53016           Medium                74                47321           4.94              4.0            23
+4923              High                85                44534           3.44              3.0            22
+8071              High                83                50138           6.43              6.0            30
+9846              High                79                23288           2.35              2.0            43
+16829             High                86                45572           3.91              3.0            26
+17775             High                81                44645           3.61              3.0            20
+21059             High                91                46432           4.89              4.0            23
+21675             High               100                49689           6.75              6.0            31
+40664             High                81                47475           4.37              4.0            21
+49578             High                85                36749           2.55              2.0            21
+53173             High               108                43722           4.41              4.0            29
+Overall:
+pairs                              1257695.00
+mean co-rated                            3.74
+median co-rated                          3.00
+max co-rated                            43.00
+% pairs with 1 co-rated item            23.49
+% pairs with 2-5 co-rated items         55.24
+% pairs with 15+ co-rated items          0.71
+Thresholds (implementation choices): small overlap = 2-5 co-rated items, large overlap = 15+ (the maximum overlap is 43, so 30 is not reachable for these users), high cosine >= 0.95, high Jaccard >= 0.1.
+
+TASK 2 - Pairs with small overlap but high raw cosine similarity
+(with 1 co-rated item the cosine of positive ratings is always 1, so those pairs are excluded)
+Pairs meeting the definition: 532,126; the five with the highest cosine and fewest co-rated items (distinct targets) are:
+   target_user  neighbor_user  co_rated  cosine  jaccard  mean_abs_diff  target_rated  neighbor_rated
+0          216             41         2     1.0     0.01            1.0            45              95
+1         9892              6         2     1.0     0.02            2.0            49              56
+2        10705              2         2     1.0     0.03            0.0            32              42
+3        21575             50         2     1.0     0.02            0.0            63              67
+4        24329             11         2     1.0     0.02            1.0            44              75
+
+TASK 3 - Pairs with substantially larger overlap
+   target_user  neighbor_user  co_rated  cosine  jaccard  mean_abs_diff  target_rated  neighbor_rated
+0         9846          41899        43    0.99     0.33           0.26            79              95
+1        21675          11031        31    0.94     0.17           1.39           100             109
+2         8251          33065        30    0.95     0.19           1.03            68             124
+3         8071           8070        30    0.96     0.19           0.80            83             106
+4        53173          48297        29    0.94     0.15           1.14           108             114
+All low-overlap pairs versus all high-overlap pairs:
+               pairs  mean_cosine  median_cosine  share_cosine_>=_0.95_%
+low overlap   694806         0.96           0.98                   76.59
+high overlap    8908         0.96           0.96                   66.85
+Interpretation: the selected low-overlap pairs have cosine 1.00-1.00, the selected high-overlap pairs 0.94-0.99. Over all pairs, low-overlap pairs have about the same mean cosine (0.96) as high-overlap pairs (0.96), and 76.59% of them reach cosine >= 0.95 versus 66.85% of the high-overlap pairs. A cosine obtained from a few common items is at least as often high as one obtained from many, so its size alone is weak evidence of similarity.
+
+TASK 4 - Jaccard similarity of the selected pairs (complete rated-item sets)
+          group  target_user  neighbor_user  co_rated  target_rated  neighbor_rated  union_size  jaccard  cosine
+0   low overlap          216             41         2            45              95         138   0.0145  1.0000
+1   low overlap         9892              6         2            49              56         103   0.0194  1.0000
+2   low overlap        10705              2         2            32              42          72   0.0278  1.0000
+3   low overlap        21575             50         2            63              67         128   0.0156  1.0000
+4   low overlap        24329             11         2            44              75         117   0.0171  1.0000
+5  high overlap         9846          41899        43            79              95         131   0.3282  0.9912
+6  high overlap        21675          11031        31           100             109         178   0.1742  0.9392
+7  high overlap         8251          33065        30            68             124         162   0.1852  0.9516
+8  high overlap         8071           8070        30            83             106         159   0.1887  0.9576
+9  high overlap        53173          48297        29           108             114         193   0.1503  0.9420
+Interpretation: the selected low-overlap pairs have mean Jaccard 0.0189 and the high-overlap pairs 0.2053. Jaccard measures how much of the complete rating histories is shared, so it shows how little of the users' behaviour the cosine is based on.
+
+TASK 5 - Scatter plot of raw cosine similarity versus number of co-rated items
+Figure saved to C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 1 results\figures\section1_part2_cosine_vs_co_rated.png
+               pairs  share_cosine_>=_0.95_%  min_cosine  max_cosine
+low           990185                   83.57        0.38         1.0
+intermediate  258602                   70.97        0.44         1.0
+high            8908                   66.85        0.63         1.0
+Interpretation: the share of pairs with cosine >= 0.95 is 83.57% for low overlap (1-5 co-rated items), 70.97% for intermediate overlap and 66.85% for high overlap (15+); the cosine range is 0.38-1.00 for low overlap and 0.63-1.00 for high overlap. The correlation between co-rated items and cosine is r = -0.26. Cosine >= 0.95 is more frequent among low-overlap pairs than among high-overlap pairs, so very high values come disproportionately from pairs with few common items.
+
+TASK 6 - Do high cosine similarity and high Jaccard similarity occur together?
+(high cosine >= 0.95, high Jaccard >= 0.1; pairs with 2 or more co-rated items)
+col_0        high Jaccard  low Jaccard
+row_0                                 
+high cosine          5083       716522
+low cosine           2835       237876
+Share of high-cosine pairs with low Jaccard: 99.30%; share of high-Jaccard pairs with high cosine: 64.20%
+Correlation between cosine and Jaccard - Pearson: -0.09, Spearman: -0.29
+Interpretation: 99.30% of the high-cosine pairs have a Jaccard below 0.1, and the correlation is weak (Spearman -0.29). High cosine therefore does not necessarily occur together with high Jaccard: cosine uses only the co-rated items, Jaccard compares them with the complete rating histories.
+
+TASK 7 - High agreement on common items but low overlap relative to the complete rating histories
+(mean absolute rating difference on common items <= 0.5, Jaccard <= 0.02, at least 3 co-rated items)
+Pairs meeting the definition: 12,835 of 715,383 pairs with 3 or more co-rated items; the best 10 (distinct targets first) are shown:
+   target_user  neighbor_user  co_rated  cosine  jaccard  mean_abs_diff  target_rated  neighbor_rated  share_of_smaller_history_%
+0        21059           5645         4     1.0   0.0192            0.0            91             121                      4.3956
+1        49578          49289         4     1.0   0.0195            0.0            85             124                      4.7059
+2        53173           1521         4     1.0   0.0196            0.0           108             100                      4.0000
+3          216           6486         3     1.0   0.0200            0.0            45             108                      6.6667
+4         9892           3982         3     1.0   0.0199            0.0            49             105                      6.1224
+5        10705          17434         3     1.0   0.0197            0.0            32             123                      9.3750
+6        21575           1669         3     1.0   0.0192            0.0            63              96                      4.7619
+7        24329          23056         3     1.0   0.0184            0.0            44             122                      6.8182
+8        27544           4444         3     1.0   0.0192            0.0            59             100                      5.0847
+9        29424            591         3     1.0   0.0196            0.0            61              95                      4.9180
+Interpretation: in these pairs the users rate the common books almost identically, yet the common books are only 4.00%-9.38% of the smaller rating history (Jaccard 0.0184-0.0200). Agreement on a few books says little about the rest of their tastes.
+
+FIVE DOCUMENTED COUNTEREXAMPLES - ratings on the co-rated items of the Task 2 pairs (low overlap, high cosine)
+1. users 216.0 and 41.0: books [64, 98], target ratings [np.int64(4), np.int64(4)], neighbor ratings [np.int64(5), np.int64(5)] (45.0 and 95.0 rated books)
+   Interpretation: cosine 1.00 rests on only 2 common books (4.44% of the smaller history) and Jaccard is 0.0145; the ratings on the common books are proportional, which forces a cosine near 1 whatever the size of the histories. Too little evidence to trust this similarity.
+2. users 9892.0 and 6.0: books [100, 1859], target ratings [np.int64(3), np.int64(3)], neighbor ratings [np.int64(5), np.int64(5)] (49.0 and 56.0 rated books)
+   Interpretation: cosine 1.00 rests on only 2 common books (4.08% of the smaller history) and Jaccard is 0.0194; the ratings on the common books are proportional, which forces a cosine near 1 whatever the size of the histories. Too little evidence to trust this similarity.
+3. users 10705.0 and 2.0: books [10, 25], target ratings [np.int64(5), np.int64(5)], neighbor ratings [np.int64(5), np.int64(5)] (32.0 and 42.0 rated books)
+   Interpretation: cosine 1.00 rests on only 2 common books (6.25% of the smaller history) and Jaccard is 0.0278; the ratings on the common books are proportional, which forces a cosine near 1 whatever the size of the histories. Too little evidence to trust this similarity.
+4. users 21575.0 and 50.0: books [516, 820], target ratings [np.int64(5), np.int64(5)], neighbor ratings [np.int64(5), np.int64(5)] (63.0 and 67.0 rated books)
+   Interpretation: cosine 1.00 rests on only 2 common books (3.17% of the smaller history) and Jaccard is 0.0156; the ratings on the common books are proportional, which forces a cosine near 1 whatever the size of the histories. Too little evidence to trust this similarity.
+5. users 24329.0 and 11.0: books [33, 213], target ratings [np.int64(5), np.int64(5)], neighbor ratings [np.int64(4), np.int64(4)] (44.0 and 75.0 rated books)
+   Interpretation: cosine 1.00 rests on only 2 common books (4.55% of the smaller history) and Jaccard is 0.0171; the ratings on the common books are proportional, which forces a cosine near 1 whatever the size of the histories. Too little evidence to trust this similarity.
+
+Q1.4 - Can two users have a cosine similarity of 1.0 and a very low Jaccard similarity?
+Yes. cos(u,v) = sum_p r_up r_vp / (sqrt(sum_p r_up^2) sqrt(sum_p r_vp^2)) over the co-rated items P, and it equals 1 whenever the ratings on P are proportional.
+J(u,v) = |P| / (|I_u| + |I_v| - |P|) also depends on the items rated outside P.
+Example: user A rated 1000 books, user B rated 2 of them, and both gave (4, 5): cosine = (16 + 25) / (sqrt(41) * sqrt(41)) = 1.00, Jaccard = 2 / (1000 + 2 - 2) = 0.0020.
+As |I_u| grows, J tends to 0 while the cosine stays 1.
+In the data: 81,859 pairs have cosine 1.00 and their lowest Jaccard is 0.0085.
+
+Q1.5 - User A shares 3 ratings with the target user and User B shares 30. Should User B always be preferred?
+No. The number of co-rated items shows how reliable a similarity is, not how similar the users are.
+Significance weighting (lecture 8): DiscountedSim(u,v) = Sim(u,v) * DF, DF = min(|P|, beta) / beta.
+Hypothetical example: A has the same 3 ratings as the target (cosine = 1.00); B has 30 co-rated items but the opposite rating pattern (cosine = 0.38).
+With beta = 5: DF(A) = 0.60, DF(B) = 1.00, DiscountedSim(A) = 0.60, DiscountedSim(B) = 0.38.
+A is the better neighbor here. B is preferred only if its discounted similarity is higher, and a neighbor must also have rated the item being predicted.
+
+Q1.6 - Does increasing the number of co-rated items necessarily increase cosine similarity?
+No. An extra co-rated item lowers the cosine when the two users disagree on it.
+Hypothetical counterexample: target (5, 4, 1), neighbor (5, 4, 5). On the first 2 items cosine = 1.00; on all 3 items cosine = (25 + 16 + 5) / (sqrt(42) * sqrt(66)) = 0.87.
+
+DIAGNOSTIC CONCLUSION - dataset characteristics most likely to affect subsequent experiments
+1. Sparse overlap: training density is 0.72%, the median number of co-rated items between a target user and a candidate is 3, 78.73% of pairs share 5 or fewer items and only 0.71% share 15 or more.
+2. Inflated raw cosine: all ratings are positive and skewed towards 4 and 5, so the median cosine is 0.99 and 532,126 low-overlap pairs reach 0.95 or more.
+3. Cosine and Jaccard disagree: 99.30% of the high-cosine pairs have Jaccard below 0.1.
+4. Uneven activity: target users have 32 to 108 training ratings, so low-activity users have far fewer usable neighbors.
+Consequence: neighbor selection should use a minimum number of co-rated items or a discount factor, and coverage must be reported next to MAE and RMSE.

@@ -1,0 +1,8 @@
+stage,runtime_s,cross_cluster_pairs
+global_similarity,0.9342579000222031,
+global_prediction,0.28972969998721965,
+strict_cluster_prediction,1.003985699993791,
+boundary_relax_0,0.6033420999883674,0.0
+boundary_relax_1,0.6701192999898922,4909.0
+boundary_relax_3,0.7584089000010863,4909.0
+boundary_relax_5,0.6523355000244919,4909.0

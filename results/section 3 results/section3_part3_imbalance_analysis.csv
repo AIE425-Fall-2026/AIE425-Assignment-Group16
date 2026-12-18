@@ -1,0 +1,4 @@
+K,actual_cluster_pair_comparisons,balanced_partition_pair_comparisons_same_K,extra_comparisons_due_to_imbalance,largest_cluster_users,smallest_cluster_users,cluster_size_std
+5,385157,323100,62057,598,197,157.55253092222924
+10,191424,161100,30324,368,92,77.87682582129295
+20,87703,80100,7603,161,52,27.573538039214334

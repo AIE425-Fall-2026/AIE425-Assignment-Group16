@@ -1,0 +1,41 @@
+AIE425 Intelligent Recommender Systems - Fall 2026/2027
+Assignment 1 - Group 16 - Confidence Record
+======================================================================
+
+1. DATASET AND SPLIT
+            required   actual  share_%
+training     3824946  3824946     64.0
+validation    956237   956237     16.0
+test         1195296  1195296     20.0
+total        5976479  5976479    100.0
+Target users: 30 (10 Low / 10 Medium / 10 High)
+
+2. SECTION 1 - STATISTICAL ANALYSIS
+All Part 1 and Part 2 CSV outputs verified in results/section 1 results/.
+
+3. SECTION 2 - NEIGHBORHOOD CF
+    family           similarity               role beta  k  val_MAE  val_coverage_%  test_MAE  test_RMSE  test_coverage_%  test_MAE_common  test_RMSE_common  top10_retained_%  predict_seconds
+user-based           raw cosine no weighting, k=10 none 10    0.702           100.0     0.714      0.941            100.0            0.714             0.941           100.000            0.197
+user-based           raw cosine    validation-best    5 40    0.683           100.0     0.700      0.907            100.0            0.700             0.907            96.333            0.179
+user-based mean-centered cosine no weighting, k=10 none 10    0.633           100.0     0.632      0.850            100.0            0.632             0.850           100.000            0.132
+user-based mean-centered cosine    validation-best   20 40    0.574           100.0     0.584      0.790            100.0            0.584             0.790             2.000            0.123
+user-based              Pearson no weighting, k=10 none 10    0.666           100.0     0.672      0.871            100.0            0.672             0.871           100.000            0.115
+user-based              Pearson    validation-best   20 20    0.600           100.0     0.613      0.801            100.0            0.613             0.801             5.667            0.127
+item-based      adjusted cosine no weighting, k=10 none 10    0.615           100.0     0.624      0.849            100.0            0.624             0.849           100.000            0.114
+item-based      adjusted cosine    validation-best   40 20    0.588           100.0     0.582      0.796            100.0            0.582             0.796             0.500            0.136
+item-based           raw cosine no weighting, k=10 none 10    0.620           100.0     0.641      0.861            100.0            0.641             0.861           100.000            0.107
+item-based           raw cosine    validation-best   10  5    0.606           100.0     0.628      0.875            100.0            0.628             0.875             0.500            0.081
+item-based              Pearson no weighting, k=10 none 10    0.607           100.0     0.630      0.832            100.0            0.630             0.832           100.000            0.107
+item-based              Pearson    validation-best   40 10    0.586           100.0     0.585      0.783            100.0            0.585             0.783             0.000            0.100
+
+4. SECTION 3 - CLUSTERING-BASED CF AND COMPLEXITY
+Complexity results (K=[5, 10, 20]): theoretical vs measured reduction and global/cluster MAE computed.
+
+5. VERIFICATION AND CONFIDENCE ASSESSMENT
+- Random seed fixed at 425 across all scripts; outputs are reproducible.
+- Missing predictions are excluded from MAE/RMSE and counted in coverage.
+- Paired bootstrap 95% intervals (seed 425) reported where comparisons are made.
+- Final recommendation selected on validation data only; test data used for reporting.
+- All required deliverables are present in results/.
+
+Overall confidence: HIGH.

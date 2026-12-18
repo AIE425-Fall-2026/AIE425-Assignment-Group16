@@ -1,0 +1,361 @@
+similarity,beta,target_user,replaced_%,retained_but_reordered
+raw cosine,5,216,0.0,0
+raw cosine,5,9892,0.0,0
+raw cosine,5,10705,0.0,0
+raw cosine,5,21575,10.0,0
+raw cosine,5,24329,0.0,0
+raw cosine,5,27544,0.0,0
+raw cosine,5,29424,0.0,0
+raw cosine,5,39835,0.0,0
+raw cosine,5,40879,0.0,0
+raw cosine,5,43543,0.0,0
+raw cosine,5,4397,40.0,0
+raw cosine,5,8251,0.0,0
+raw cosine,5,9421,0.0,0
+raw cosine,5,12393,0.0,0
+raw cosine,5,18810,40.0,0
+raw cosine,5,21879,0.0,0
+raw cosine,5,23442,0.0,0
+raw cosine,5,34573,0.0,0
+raw cosine,5,38455,0.0,0
+raw cosine,5,53016,0.0,0
+raw cosine,5,4923,0.0,0
+raw cosine,5,8071,0.0,0
+raw cosine,5,9846,0.0,0
+raw cosine,5,16829,20.0,0
+raw cosine,5,17775,0.0,0
+raw cosine,5,21059,0.0,0
+raw cosine,5,21675,0.0,0
+raw cosine,5,40664,0.0,0
+raw cosine,5,49578,0.0,0
+raw cosine,5,53173,0.0,0
+raw cosine,10,216,100.0,0
+raw cosine,10,9892,80.0,0
+raw cosine,10,10705,100.0,0
+raw cosine,10,21575,90.0,0
+raw cosine,10,24329,100.0,0
+raw cosine,10,27544,100.0,0
+raw cosine,10,29424,100.0,0
+raw cosine,10,39835,100.0,0
+raw cosine,10,40879,40.0,0
+raw cosine,10,43543,90.0,0
+raw cosine,10,4397,100.0,0
+raw cosine,10,8251,100.0,0
+raw cosine,10,9421,100.0,0
+raw cosine,10,12393,100.0,0
+raw cosine,10,18810,100.0,0
+raw cosine,10,21879,100.0,0
+raw cosine,10,23442,60.0,0
+raw cosine,10,34573,100.0,0
+raw cosine,10,38455,100.0,0
+raw cosine,10,53016,100.0,0
+raw cosine,10,4923,100.0,0
+raw cosine,10,8071,80.0,0
+raw cosine,10,9846,70.0,0
+raw cosine,10,16829,100.0,0
+raw cosine,10,17775,70.0,0
+raw cosine,10,21059,90.0,0
+raw cosine,10,21675,100.0,0
+raw cosine,10,40664,90.0,0
+raw cosine,10,49578,90.0,0
+raw cosine,10,53173,0.0,0
+raw cosine,20,216,100.0,0
+raw cosine,20,9892,100.0,0
+raw cosine,20,10705,100.0,0
+raw cosine,20,21575,100.0,0
+raw cosine,20,24329,100.0,0
+raw cosine,20,27544,100.0,0
+raw cosine,20,29424,100.0,0
+raw cosine,20,39835,100.0,0
+raw cosine,20,40879,100.0,0
+raw cosine,20,43543,100.0,0
+raw cosine,20,4397,100.0,0
+raw cosine,20,8251,100.0,0
+raw cosine,20,9421,100.0,0
+raw cosine,20,12393,100.0,0
+raw cosine,20,18810,100.0,0
+raw cosine,20,21879,100.0,0
+raw cosine,20,23442,100.0,0
+raw cosine,20,34573,100.0,0
+raw cosine,20,38455,100.0,0
+raw cosine,20,53016,100.0,0
+raw cosine,20,4923,100.0,0
+raw cosine,20,8071,100.0,0
+raw cosine,20,9846,100.0,0
+raw cosine,20,16829,100.0,0
+raw cosine,20,17775,100.0,0
+raw cosine,20,21059,100.0,0
+raw cosine,20,21675,100.0,0
+raw cosine,20,40664,100.0,0
+raw cosine,20,49578,100.0,0
+raw cosine,20,53173,100.0,0
+raw cosine,40,216,100.0,0
+raw cosine,40,9892,100.0,0
+raw cosine,40,10705,100.0,0
+raw cosine,40,21575,100.0,0
+raw cosine,40,24329,100.0,0
+raw cosine,40,27544,100.0,0
+raw cosine,40,29424,100.0,0
+raw cosine,40,39835,100.0,0
+raw cosine,40,40879,100.0,0
+raw cosine,40,43543,100.0,0
+raw cosine,40,4397,100.0,0
+raw cosine,40,8251,100.0,0
+raw cosine,40,9421,100.0,0
+raw cosine,40,12393,100.0,0
+raw cosine,40,18810,100.0,0
+raw cosine,40,21879,100.0,0
+raw cosine,40,23442,100.0,0
+raw cosine,40,34573,100.0,0
+raw cosine,40,38455,100.0,0
+raw cosine,40,53016,100.0,0
+raw cosine,40,4923,100.0,0
+raw cosine,40,8071,100.0,0
+raw cosine,40,9846,100.0,0
+raw cosine,40,16829,100.0,0
+raw cosine,40,17775,100.0,0
+raw cosine,40,21059,100.0,0
+raw cosine,40,21675,100.0,0
+raw cosine,40,40664,100.0,0
+raw cosine,40,49578,100.0,0
+raw cosine,40,53173,100.0,0
+mean-centered cosine,5,216,90.0,0
+mean-centered cosine,5,9892,0.0,0
+mean-centered cosine,5,10705,100.0,0
+mean-centered cosine,5,21575,100.0,0
+mean-centered cosine,5,24329,90.0,0
+mean-centered cosine,5,27544,60.0,0
+mean-centered cosine,5,29424,100.0,0
+mean-centered cosine,5,39835,70.0,0
+mean-centered cosine,5,40879,0.0,0
+mean-centered cosine,5,43543,0.0,0
+mean-centered cosine,5,4397,100.0,0
+mean-centered cosine,5,8251,90.0,0
+mean-centered cosine,5,9421,100.0,0
+mean-centered cosine,5,12393,100.0,0
+mean-centered cosine,5,18810,100.0,0
+mean-centered cosine,5,21879,80.0,0
+mean-centered cosine,5,23442,0.0,0
+mean-centered cosine,5,34573,100.0,0
+mean-centered cosine,5,38455,40.0,0
+mean-centered cosine,5,53016,80.0,0
+mean-centered cosine,5,4923,90.0,0
+mean-centered cosine,5,8071,0.0,0
+mean-centered cosine,5,9846,40.0,0
+mean-centered cosine,5,16829,100.0,0
+mean-centered cosine,5,17775,0.0,0
+mean-centered cosine,5,21059,90.0,0
+mean-centered cosine,5,21675,90.0,0
+mean-centered cosine,5,40664,60.0,0
+mean-centered cosine,5,49578,0.0,0
+mean-centered cosine,5,53173,90.0,0
+mean-centered cosine,10,216,100.0,0
+mean-centered cosine,10,9892,100.0,0
+mean-centered cosine,10,10705,100.0,0
+mean-centered cosine,10,21575,100.0,0
+mean-centered cosine,10,24329,100.0,0
+mean-centered cosine,10,27544,100.0,0
+mean-centered cosine,10,29424,100.0,0
+mean-centered cosine,10,39835,90.0,1
+mean-centered cosine,10,40879,90.0,1
+mean-centered cosine,10,43543,100.0,0
+mean-centered cosine,10,4397,100.0,0
+mean-centered cosine,10,8251,100.0,0
+mean-centered cosine,10,9421,100.0,0
+mean-centered cosine,10,12393,100.0,0
+mean-centered cosine,10,18810,100.0,0
+mean-centered cosine,10,21879,90.0,0
+mean-centered cosine,10,23442,80.0,2
+mean-centered cosine,10,34573,100.0,0
+mean-centered cosine,10,38455,100.0,0
+mean-centered cosine,10,53016,100.0,0
+mean-centered cosine,10,4923,100.0,0
+mean-centered cosine,10,8071,100.0,0
+mean-centered cosine,10,9846,100.0,0
+mean-centered cosine,10,16829,100.0,0
+mean-centered cosine,10,17775,80.0,1
+mean-centered cosine,10,21059,100.0,0
+mean-centered cosine,10,21675,100.0,0
+mean-centered cosine,10,40664,100.0,0
+mean-centered cosine,10,49578,60.0,4
+mean-centered cosine,10,53173,100.0,0
+mean-centered cosine,20,216,100.0,0
+mean-centered cosine,20,9892,100.0,0
+mean-centered cosine,20,10705,100.0,0
+mean-centered cosine,20,21575,100.0,0
+mean-centered cosine,20,24329,100.0,0
+mean-centered cosine,20,27544,100.0,0
+mean-centered cosine,20,29424,100.0,0
+mean-centered cosine,20,39835,90.0,1
+mean-centered cosine,20,40879,90.0,0
+mean-centered cosine,20,43543,100.0,0
+mean-centered cosine,20,4397,100.0,0
+mean-centered cosine,20,8251,100.0,0
+mean-centered cosine,20,9421,100.0,0
+mean-centered cosine,20,12393,100.0,0
+mean-centered cosine,20,18810,100.0,0
+mean-centered cosine,20,21879,90.0,1
+mean-centered cosine,20,23442,90.0,1
+mean-centered cosine,20,34573,100.0,0
+mean-centered cosine,20,38455,100.0,0
+mean-centered cosine,20,53016,100.0,0
+mean-centered cosine,20,4923,100.0,0
+mean-centered cosine,20,8071,100.0,0
+mean-centered cosine,20,9846,100.0,0
+mean-centered cosine,20,16829,100.0,0
+mean-centered cosine,20,17775,90.0,0
+mean-centered cosine,20,21059,100.0,0
+mean-centered cosine,20,21675,100.0,0
+mean-centered cosine,20,40664,100.0,0
+mean-centered cosine,20,49578,90.0,1
+mean-centered cosine,20,53173,100.0,0
+mean-centered cosine,40,216,100.0,0
+mean-centered cosine,40,9892,100.0,0
+mean-centered cosine,40,10705,100.0,0
+mean-centered cosine,40,21575,100.0,0
+mean-centered cosine,40,24329,100.0,0
+mean-centered cosine,40,27544,100.0,0
+mean-centered cosine,40,29424,100.0,0
+mean-centered cosine,40,39835,90.0,1
+mean-centered cosine,40,40879,90.0,0
+mean-centered cosine,40,43543,100.0,0
+mean-centered cosine,40,4397,100.0,0
+mean-centered cosine,40,8251,100.0,0
+mean-centered cosine,40,9421,100.0,0
+mean-centered cosine,40,12393,100.0,0
+mean-centered cosine,40,18810,100.0,0
+mean-centered cosine,40,21879,90.0,1
+mean-centered cosine,40,23442,90.0,1
+mean-centered cosine,40,34573,100.0,0
+mean-centered cosine,40,38455,100.0,0
+mean-centered cosine,40,53016,100.0,0
+mean-centered cosine,40,4923,100.0,0
+mean-centered cosine,40,8071,100.0,0
+mean-centered cosine,40,9846,100.0,0
+mean-centered cosine,40,16829,100.0,0
+mean-centered cosine,40,17775,90.0,0
+mean-centered cosine,40,21059,100.0,0
+mean-centered cosine,40,21675,100.0,0
+mean-centered cosine,40,40664,100.0,0
+mean-centered cosine,40,49578,90.0,1
+mean-centered cosine,40,53173,100.0,0
+Pearson,5,216,0.0,0
+Pearson,5,9892,0.0,0
+Pearson,5,10705,0.0,0
+Pearson,5,21575,0.0,0
+Pearson,5,24329,0.0,0
+Pearson,5,27544,0.0,0
+Pearson,5,29424,0.0,0
+Pearson,5,39835,0.0,0
+Pearson,5,40879,0.0,0
+Pearson,5,43543,0.0,0
+Pearson,5,4397,0.0,0
+Pearson,5,8251,0.0,0
+Pearson,5,9421,0.0,0
+Pearson,5,12393,0.0,0
+Pearson,5,18810,0.0,0
+Pearson,5,21879,0.0,0
+Pearson,5,23442,0.0,0
+Pearson,5,34573,0.0,0
+Pearson,5,38455,0.0,0
+Pearson,5,53016,0.0,0
+Pearson,5,4923,0.0,0
+Pearson,5,8071,0.0,0
+Pearson,5,9846,0.0,0
+Pearson,5,16829,0.0,0
+Pearson,5,17775,0.0,0
+Pearson,5,21059,0.0,0
+Pearson,5,21675,0.0,0
+Pearson,5,40664,0.0,0
+Pearson,5,49578,0.0,0
+Pearson,5,53173,0.0,0
+Pearson,10,216,60.0,4
+Pearson,10,9892,30.0,5
+Pearson,10,10705,100.0,0
+Pearson,10,21575,80.0,1
+Pearson,10,24329,100.0,0
+Pearson,10,27544,90.0,1
+Pearson,10,29424,100.0,0
+Pearson,10,39835,90.0,1
+Pearson,10,40879,40.0,3
+Pearson,10,43543,90.0,0
+Pearson,10,4397,100.0,0
+Pearson,10,8251,100.0,0
+Pearson,10,9421,100.0,0
+Pearson,10,12393,100.0,0
+Pearson,10,18810,90.0,1
+Pearson,10,21879,80.0,2
+Pearson,10,23442,60.0,4
+Pearson,10,34573,90.0,1
+Pearson,10,38455,90.0,1
+Pearson,10,53016,90.0,1
+Pearson,10,4923,100.0,0
+Pearson,10,8071,80.0,0
+Pearson,10,9846,80.0,2
+Pearson,10,16829,100.0,0
+Pearson,10,17775,60.0,3
+Pearson,10,21059,60.0,3
+Pearson,10,21675,90.0,1
+Pearson,10,40664,80.0,1
+Pearson,10,49578,50.0,5
+Pearson,10,53173,50.0,0
+Pearson,20,216,60.0,4
+Pearson,20,9892,80.0,2
+Pearson,20,10705,100.0,0
+Pearson,20,21575,80.0,1
+Pearson,20,24329,100.0,0
+Pearson,20,27544,100.0,0
+Pearson,20,29424,100.0,0
+Pearson,20,39835,90.0,1
+Pearson,20,40879,70.0,1
+Pearson,20,43543,90.0,1
+Pearson,20,4397,100.0,0
+Pearson,20,8251,100.0,0
+Pearson,20,9421,100.0,0
+Pearson,20,12393,100.0,0
+Pearson,20,18810,100.0,0
+Pearson,20,21879,100.0,0
+Pearson,20,23442,90.0,1
+Pearson,20,34573,100.0,0
+Pearson,20,38455,100.0,0
+Pearson,20,53016,100.0,0
+Pearson,20,4923,100.0,0
+Pearson,20,8071,100.0,0
+Pearson,20,9846,100.0,0
+Pearson,20,16829,100.0,0
+Pearson,20,17775,90.0,1
+Pearson,20,21059,100.0,0
+Pearson,20,21675,100.0,0
+Pearson,20,40664,90.0,1
+Pearson,20,49578,100.0,0
+Pearson,20,53173,90.0,1
+Pearson,40,216,60.0,4
+Pearson,40,9892,80.0,2
+Pearson,40,10705,100.0,0
+Pearson,40,21575,80.0,1
+Pearson,40,24329,100.0,0
+Pearson,40,27544,100.0,0
+Pearson,40,29424,100.0,0
+Pearson,40,39835,90.0,1
+Pearson,40,40879,70.0,1
+Pearson,40,43543,90.0,1
+Pearson,40,4397,100.0,0
+Pearson,40,8251,100.0,0
+Pearson,40,9421,100.0,0
+Pearson,40,12393,100.0,0
+Pearson,40,18810,100.0,0
+Pearson,40,21879,100.0,0
+Pearson,40,23442,90.0,1
+Pearson,40,34573,100.0,0
+Pearson,40,38455,100.0,0
+Pearson,40,53016,100.0,0
+Pearson,40,4923,100.0,0
+Pearson,40,8071,100.0,0
+Pearson,40,9846,100.0,0
+Pearson,40,16829,100.0,0
+Pearson,40,17775,90.0,1
+Pearson,40,21059,100.0,0
+Pearson,40,21675,100.0,0
+Pearson,40,40664,90.0,1
+Pearson,40,49578,100.0,0
+Pearson,40,53173,90.0,1

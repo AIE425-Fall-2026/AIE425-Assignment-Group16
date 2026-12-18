@@ -1,0 +1,3 @@
+family,similarity_values_computed_here,stage_seconds_similarity,similarity_rows,seconds_per_row,seconds_per_million_values,full_similarity_matrix_pairs,lookups_per_request_on_demand
+user-based,1602690,1.3486809999885736,30,0.04495603333295246,0.84151083490168,1427035176,2218.7532656023222
+item-based,9599040,8.35416940000141,960,0.008702259791668136,0.8703130104678604,49995000,72.74310595065312

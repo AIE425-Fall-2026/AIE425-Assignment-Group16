@@ -1,0 +1,9 @@
+explanation,feature,spearman_with_abs_difference
+user rating behavior,rating standard deviation of the user,0.16276002679426554
+user rating behavior,|user mean - item mean|,0.02654216384845353
+user rating behavior,number of training ratings of the user,-0.009156007599973032
+item overlap,popularity of the requested item,-0.02671847154999164
+item overlap,mean common raters behind the item neighbors,-0.029411320131870825
+neighborhood composition,number of item neighbors used,0.001480609767677849
+neighborhood composition,number of user neighbors used,0.052237423739299425
+neighborhood composition,mean similarity of the item neighbors,0.0020021396464153583

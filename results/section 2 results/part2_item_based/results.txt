@@ -1,0 +1,419 @@
+AIE425 - Section 2, Part 2: Item-based collaborative filtering
+Cleaned data: 5,976,479 rows, 0 invalid and 0 duplicate user-book rows removed (last record kept). Split (seed 425): 3,824,946 training ratings, 53,424 users, 10,000 books; eligible requests |E|: 689 test pairs and 543 validation pairs of the 30 target users.
+
+CONVENTIONS AND EQUATIONS (the same rules are used for every method so the comparisons are fair)
+- Missing ratings are never zeros. Every sum runs over observed training ratings only; validation/test ratings are never used to build similarities.
+- U_ij = users who rated both item i and item j (the 'common raters'). A candidate item needs |U_ij| >= 2; otherwise the pair is not eligible.
+- Adjusted cosine (user-mean-centered), centering uses the user's COMPLETE training history, sums over the common raters:
+    adj(i,j) = sum_{u in U_ij} (r_ui - mu_u)(r_uj - mu_u) / ( sqrt(sum_{u in U_ij} (r_ui - mu_u)^2) * sqrt(sum_{u in U_ij} (r_uj - mu_u)^2) )
+- Item raw cosine: sum_U r_ui r_uj / (sqrt(sum_U r_ui^2) sqrt(sum_U r_uj^2)); item Pearson: the same form centered on the two items' means over U_ij.
+- Undefined values (zero denominator, e.g. all common deviations are 0) stay NaN, are counted, and are never turned into 0; they cannot be neighbors.
+- Prediction: the k most similar items that user u has rated (only similarity > 0 counts, k is a maximum):
+    r_hat(u,i) = mu_u + sum_j s_ij (r_uj - mu_u) / sum_j |s_ij|   (adjusted cosine; with positive weights this equals sum_j s_ij r_uj / sum_j s_ij)
+    raw cosine: sum_j s_ij r_uj / sum_j |s_ij|;  Pearson: mean_i + sum_j s_ij (r_uj - mean_j,U_ij) / sum_j |s_ij|.  Predictions are not clipped.
+- Significance weighting on item pairs (lecture rule): s'_ij = s_ij * DS_ij, DS_ij = min(|U_ij|, beta) / beta, beta in {5, 10, 20, 40}.
+- MAE / RMSE only on successful predictions T, coverage = |P| / |E| * 100. Methods with different coverage are never ranked by MAE alone.
+- Tie-break for equal similarities: more common raters first, then the smaller book id.
+
+Similarities computed for 960 items against all 9,999 other items in 8.4 s (4,563,335 eligible item pairs with >= 2 common raters). Undefined values among the eligible pairs: adjusted cosine 742, raw cosine 0, Pearson 596,269.
+
+USER-BASED BASELINE (same conventions as above, user-user: raw cosine, mean-centered cosine with the user's complete training mean, Pearson on the co-rated books; prediction r_hat(u,i) = mu_u + sum_v s_uv (r_vi - mu_v) / sum_v |s_uv| over the k most similar users who rated item i, only s > 0 counts).
+User-based baseline computed in 1.3 s for the similarity stage. Best user-based method (validation data): mean-centered cosine, beta = 40, k = 40.
+
+====================================================================================================
+CASE STUDY 1 - ADJUSTED COSINE AND ITEM RELATIONSHIPS
+====================================================================================================
+
+Tasks 1-2: adjusted cosine implemented with user-mean-centered ratings; the 20 target items (seed 425) are drawn from the items requested in the test set so that every one has predictions to check:
+10 frequently rated items come from the most-rated third (1430-14599 training ratings), 10 infrequently rated items from the least-rated third (58-319 training ratings).
+ book_id      group  training_ratings  training_mean  test_requests title
+      42   frequent              6804           3.99              2      
+      71   frequent              4902           3.73              2      
+      84   frequent              4300           3.91              2      
+     106   frequent              3391           3.88              2      
+     205   frequent              3713           3.88              1      
+     339   frequent              2231           4.22              3      
+     378   frequent              1719           3.88              1      
+     400   frequent              1496           3.84              1      
+     426   frequent              1906           3.72              1      
+     545   frequent              1857           4.24              1      
+    1663 infrequent               273           3.28              1      
+    3134 infrequent               319           3.72              1      
+    3382 infrequent               222           4.27              1      
+    3500 infrequent               227           4.03              1      
+    4921 infrequent               185           4.47              1      
+    6203 infrequent                99           4.44              1      
+    6965 infrequent                63           3.87              1      
+    7070 infrequent                83           4.22              1      
+    8479 infrequent                80           3.76              1      
+    8894 infrequent                92           3.80              1      
+
+Task 3: similarity of each target item to every eligible candidate item (candidate = another item with at least 2 common raters):
+ book_id      group  training_ratings  eligible_candidates  median_common_raters  max_common_raters  positive_sim  negative_sim  undefined_sim  max_adjusted_cosine
+      42   frequent              6804                 9718                  16.0               2630          3962          5756              0                  1.0
+      71   frequent              4902                 9400                  12.0               1684          4063          5337              0                  1.0
+      84   frequent              4300                 9070                  12.0               1499          3997          5073              0                  1.0
+     106   frequent              3391                 8795                  10.0               1306          4044          4751              0                  1.0
+     205   frequent              3713                 8954                  10.0               1191          4077          4877              0                  1.0
+     339   frequent              2231                 7731                   7.0                834          3413          4318              0                  1.0
+     378   frequent              1719                 6481                   6.0                641          3017          3464              0                  1.0
+     400   frequent              1496                 6002                   7.0                539          2633          3369              0                  1.0
+     426   frequent              1906                 6743                   8.0                593          3104          3639              0                  1.0
+     545   frequent              1857                 7251                   6.0                645          3313          3937              1                  1.0
+    1663 infrequent               273                 2203                   3.0                132          1048          1155              0                  1.0
+    3134 infrequent               319                 2924                   4.0                115          1438          1486              0                  1.0
+    3382 infrequent               222                 1893                   4.0                109           907           986              0                  1.0
+    3500 infrequent               227                 2074                   4.0                138           966          1108              0                  1.0
+    4921 infrequent               185                 1901                   3.0                101           914           987              0                  1.0
+    6203 infrequent                99                 1012                   3.0                 51           493           519              0                  1.0
+    6965 infrequent                63                  804                   2.0                 25           412           392              0                  1.0
+    7070 infrequent                83                 1126                   3.0                 49           570           556              0                  1.0
+    8479 infrequent                80                 1066                   3.0                 25           518           548              0                  1.0
+    8894 infrequent                92                 1214                   3.0                 51           609           605              0                  1.0
+All 96,362 (target item, candidate item) similarities are saved in case1_target_item_similarities.csv.
+
+Task 4: top-10 similar items per target item (first two frequent and first two infrequent items shown, all 20 in case1_top10_similar_items.csv):
+ target_book      group  rank  similar_book  adjusted_cosine  common_raters  similar_item_training_ratings  similar_item_mean title
+          42   frequent     1          6238              1.0             12                            142               4.28      
+          42   frequent     2          4743              1.0              8                             54               4.43      
+          42   frequent     3          8639              1.0              6                             69               4.06      
+          42   frequent     4          8546              1.0              5                             67               4.07      
+          42   frequent     5          5811              1.0              4                            130               4.22      
+          42   frequent     6          6567              1.0              4                             61               4.05      
+          42   frequent     7          6685              1.0              4                             97               4.09      
+          42   frequent     8          7272              1.0              4                            129               4.19      
+          42   frequent     9          7510              1.0              4                            132               4.11      
+          42   frequent    10          7576              1.0              4                            116               4.03      
+          71   frequent     1          9112              1.0              9                            112               4.30      
+          71   frequent     2          4523              1.0              6                            154               3.90      
+          71   frequent     3          6240              1.0              6                             97               4.09      
+          71   frequent     4          9120              1.0              6                             95               4.23      
+          71   frequent     5          3315              1.0              5                            178               3.69      
+          71   frequent     6          4364              1.0              4                             72               4.12      
+          71   frequent     7          6703              1.0              4                             99               4.15      
+          71   frequent     8          7036              1.0              4                             86               3.79      
+          71   frequent     9          7525              1.0              4                            111               3.87      
+          71   frequent    10          8118              1.0              4                             70               3.37      
+        1663 infrequent     1           387              1.0              5                           2229               3.54      
+        1663 infrequent     2          1975              1.0              5                            529               3.88      
+        1663 infrequent     3           855              1.0              4                           1196               3.94      
+        1663 infrequent     4          5788              1.0              4                             38               3.97      
+        1663 infrequent     5           318              1.0              3                           2160               3.99      
+        1663 infrequent     6           441              1.0              3                           1692               3.71      
+        1663 infrequent     7           632              1.0              3                            870               3.83      
+        1663 infrequent     8          1164              1.0              3                            700               3.86      
+        1663 infrequent     9          1728              1.0              3                            460               4.03      
+        1663 infrequent    10          1841              1.0              3                            408               3.60      
+        3134 infrequent     1           770              1.0              2                           1316               3.65      
+        3134 infrequent     2          2062              1.0              7                            367               3.81      
+        3134 infrequent     3          5052              1.0              4                            217               4.10      
+        3134 infrequent     4           169              1.0              3                           1619               3.90      
+        3134 infrequent     5           297              1.0              3                           2256               4.12      
+        3134 infrequent     6           362              1.0              3                           1592               4.08      
+        3134 infrequent     7           530              1.0              3                           1700               4.02      
+        3134 infrequent     8           951              1.0              3                            674               3.78      
+        3134 infrequent     9          1074              1.0              3                            781               4.09      
+        3134 infrequent    10          1088              1.0              3                            790               3.88      
+Reliability of the top-10 lists (share_below_10 = % of list entries that rest on fewer than 10 common raters):
+     group  lists  mean_top1  mean_common_raters  min_common_raters  share_below_10  avg_list_length
+  frequent     10        1.0                5.03                  2            99.0             10.0
+infrequent     10        1.0                3.90                  2           100.0             10.0
+Interpretation: without discounting, the top-10 lists of frequently rated items rest on 5.0 common raters per neighbor on average and those of infrequently rated items on 3.9; 99% and 100% of the entries have fewer than 10 common raters, and the mean top-1 similarity is 1.00 / 1.00. So in BOTH groups the undiscounted ranking is led by pairs with a perfect similarity that comes from a handful of common raters, not by the best-supported neighbors - popular items are not protected against this because they have so many candidates that some candidate always matches perfectly by chance.
+Figure saved: figures/case1_adjusted_cosine_vs_common_raters.png. Interpretation: 17,227 of 43,498 positive pairs (39.6%) have 5 or fewer common raters; 20.1% of them have adjusted cosine >= 0.9, against 0.01% of the 10,774 pairs with 20 or more common raters (maximum 0.93). Extreme values come almost only from tiny overlaps, so a high adjusted cosine on its own is weak evidence.
+
+Task 5: predictions for the eligible test pairs (item-based adjusted cosine, k = 10, no discounting):
+|E| = 689, |P| = 689, coverage 100.00%, MAE 0.62, RMSE 0.85; mean number of neighbors used 10.0.
+Same predictions restricted to the test requests of the 20 target items:
+     group  test_requests  predicted  MAE  RMSE
+  frequent             16         16 1.01  1.40
+infrequent             10         10 0.59  0.77
+
+Task 6: item-based vs the best user-based method (mean-centered cosine, beta = 40, k = 40; chosen on validation data) on the same 689 test requests.
+MAE/RMSE use each method's own predictions; *_common_pairs use the 689 requests predicted by both main methods.
+                                             method  predicted  coverage_%  MAE  RMSE  MAE_common_pairs  RMSE_common_pairs
+     item-based adjusted cosine (no discount, k=10)        689       100.0 0.62  0.85              0.62               0.85
+    user-based mean-centered cosine (beta=40, k=40)        689       100.0 0.58  0.79              0.58               0.79
+user-based mean-centered cosine (no discount, k=10)        689       100.0 0.63  0.85              0.63               0.85
+
+Task 7: requests where the two methods differ by at least 1.0 rating point: 5 of 689 common requests (0.7%); mean absolute difference over all common requests 0.27.
+Largest disagreements (full list in case1_substantial_differences.csv):
+ target_user  book_id  actual  item_pred  user_pred  difference  item_neighbors_used  user_neighbors_used closer_method
+       24329     1793     3.0       4.08       2.15        1.93                   10                   40    user-based
+       43543      780     5.0       3.48       4.78       -1.30                   10                   40    user-based
+       34573        3     1.0       4.00       2.86        1.14                   10                   40    user-based
+       34573      307     4.0       3.91       4.98       -1.07                   10                   40    item-based
+        9846      197     2.0       3.01       4.05       -1.04                   10                   40    item-based
+In these 5 cases the item-based prediction is closer to the true rating 2 times, the user-based one 3 times.
+
+Task 8: what explains the differences? Each request is described by (a) the user's rating behavior, (b) the overlap behind the item neighborhood and (c) the neighborhood composition; we correlate each with the absolute difference between the two predictions (Spearman, common requests).
+             explanation                                      feature  spearman_with_abs_difference
+    user rating behavior        rating standard deviation of the user                         0.163
+    user rating behavior                      |user mean - item mean|                         0.027
+    user rating behavior       number of training ratings of the user                        -0.009
+            item overlap             popularity of the requested item                        -0.027
+            item overlap mean common raters behind the item neighbors                        -0.029
+neighborhood composition                number of item neighbors used                         0.001
+neighborhood composition                number of user neighbors used                         0.052
+neighborhood composition        mean similarity of the item neighbors                         0.002
+Interpretation: the strongest association is 'rating standard deviation of the user' (rho = 0.16, user rating behavior). Largest |rho| per explanation - user rating behavior: 0.16, neighborhood composition: 0.05, item overlap: 0.03. Correlation shows association, not proof of cause, so the grouped means below are the evidence to read it with.
+         grouped_by  level  requests  mean_abs_difference  item_MAE  user_MAE
+user activity group   High       271                 0.25      0.57      0.56
+user activity group    Low       207                 0.28      0.63      0.56
+user activity group Medium       211                 0.30      0.68      0.64
+    item popularity    low       230                 0.28      0.62      0.58
+    item popularity medium       229                 0.28      0.66      0.61
+    item popularity   high       230                 0.26      0.59      0.56
+item neighbors used    5-9         5                 0.26      1.06      0.86
+item neighbors used     10       684                 0.27      0.62      0.58
+
+Worked example: user 24329 (mean 4.05, rating std 0.93) and book 1793 (training mean 2.07, 177 training ratings); true rating 3.
+Item-based neighbors = the books this user rated that are most similar to the requested book: prediction 4.08; user-based prediction 2.15 from 40 neighbors.
+ neighbor_book  adjusted_cosine  common_raters  user_rating  centered_rating
+          4991             0.78             15            4            -0.05
+          1822             0.75             59            4            -0.05
+          2749             0.61             33            4            -0.05
+          1015             0.57              2            5             0.95
+          1085             0.54            102            4            -0.05
+           170             0.46             62            3            -1.05
+          1529             0.43              4            5             0.95
+           403             0.43              7            5             0.95
+           193             0.32             11            3            -1.05
+           474             0.24              7            3            -1.05
+Figure saved: figures/case1_item_vs_user_predictions.png (points on the diagonal agree; red points differ by at least one rating point).
+
+Q2.9 - Why is user-mean centering appropriate when calculating adjusted cosine similarity between items?
+Because the two items are compared through the SAME users, and users use the scale differently: a generous user gives 4-5 to almost everything, a strict one 2-3. Raw ratings therefore mix the item's quality with the user's habit, and the habit is shared by both items, so it makes unrelated items look similar. Subtracting the user's own mean turns a rating into 'liked more / less than this user usually does', which is the part of the signal that says something about the item.
+In the data (eligible pairs of the 20 target items): raw cosine of positive ratings is always positive (min 0.42, median 0.96) while the adjusted cosine ranges from -1.00 to 1.00 (median -0.04); 48,190 pairs (50.0%) have raw cosine >= 0.9 but adjusted cosine <= 0; Spearman correlation between the two measures 0.43.
+Effect on accuracy (test, k = 10, no discount): item raw cosine MAE 0.64 vs adjusted cosine 0.62.
+
+Q2.10 - Can two items have strongly positive adjusted cosine similarity even when their average ratings are substantially different?
+Yes. Adjusted cosine looks at how the common raters' DEVIATIONS from their own means line up, not at the level of the item's average. If every common rater likes item X a bit more than usual and item Y a lot more than usual (or Y a bit less than usual), the deviation vectors point the same way although the averages differ.
+Constructed example: four raters whose own mean is 3.5 give item X the ratings [5, 5, 4, 5] (average 4.75) and item Y [4, 4, 4, 4] (average 4.00); deviations [1.5, 1.5, 0.5, 1.5] and [0.5, 0.5, 0.5, 0.5]; adjusted cosine = 2.50 / (2.65 * 1.00) = 0.94.
+Real pairs in the data (>= 20 common raters, adjusted cosine >= 0.4, training means differing by >= 0.6): 12 among the 20 target items; the largest gaps:
+ book_a  book_b  mean_a  mean_b  mean_gap  common_raters  adjusted_cosine
+    106    7545    3.88    3.03      0.84             20             0.44
+    205    2101    3.88    4.64      0.76             28             0.55
+    426    5346    3.72    4.40      0.69             21             0.46
+    205    2302    3.88    3.20      0.68             37             0.43
+     71    4583    3.73    3.06      0.67             25             0.61
+
+====================================================================================================
+CASE STUDY 2 - ITEM-BASED SIGNIFICANCE WEIGHTING
+====================================================================================================
+
+Task 1: number of common raters for every item pair of the 20 target items (all pairs with at least one common rater are saved in case2_common_raters_target_items.csv).
+     group  pairs_with_common_raters  eligible_pairs  median_common_raters  max_common_raters  share_>=_5_%  share_>=_10_%  share_>=_20_%  share_>=_40_%
+  frequent                     89355           80145                   9.0               2630         74.59          49.87          29.16          15.56
+infrequent                     32072           16217                   3.0                138         35.37          14.50           5.16           1.51
+Task 2: beta in {5, 10, 20, 40} is meaningful because the share of eligible pairs that reach the threshold is neither ~0% nor ~100% (columns share_>=_beta above and, over all requested items, beta=5: 61.9%, beta=10: 38.6%, beta=20: 21.5%, beta=40: 10.9%; maximum overlap 6,055). For the infrequent target items only 1.5% of the eligible pairs reach 40, so beta = 40 is already close to a hard filter for them. All four values are tested for adjusted cosine, raw cosine and Pearson.
+
+Task 3: top-10 similar-item lists before vs after discounting (percentage of neighbors replaced, mean over the 20 target items; per item in case2_top10_replacement_per_item.csv):
+     similarity  beta  mean_replaced_pct  min_replaced  max_replaced  reordered_entries  common_raters_before  common_raters_after
+        Pearson     5               40.5           0.0         100.0                  5                  4.80                 5.76
+        Pearson    10               97.5          90.0         100.0                  4                  4.80                16.02
+        Pearson    20              100.0         100.0         100.0                  0                  4.80                29.42
+        Pearson    40              100.0         100.0         100.0                  0                  4.80                56.44
+adjusted cosine     5               49.5           0.0          90.0                 31                  4.46                 6.00
+adjusted cosine    10               93.0          70.0         100.0                 12                  4.46                15.97
+adjusted cosine    20               98.5          90.0         100.0                  3                  4.46                28.79
+adjusted cosine    40               99.5          90.0         100.0                  1                  4.46                55.10
+     raw cosine     5               56.0           0.0         100.0                  0                  4.50                 6.31
+     raw cosine    10               99.5          90.0         100.0                  0                  4.50                16.93
+     raw cosine    20              100.0         100.0         100.0                  0                  4.50                35.34
+     raw cosine    40              100.0         100.0         100.0                  0                  4.50                63.72
+Adjusted cosine, replaced neighbors (%) by item group and beta:
+beta          5     10    20     40
+group                              
+frequent    38.0  91.0  99.0  100.0
+infrequent  61.0  95.0  98.0   99.0
+Interpretation: significance weighting changes the top-10 lists a lot - with beta = 5 50% of the neighbors are replaced and with beta = 40 100%. The replacements are the neighbors that were ranked high only because of a tiny overlap: the average number of common raters behind a top-10 neighbor rises from 4.5 to 6.0 (beta = 5) and 55.1 (beta = 40). The lists are therefore very unstable under discounting, but the unstable part is the unreliable part.
+Example, book 42 (frequent), adjusted cosine: top-10 before [6238, 4743, 8639, 8546, 5811, 6567, 6685, 7272, 7510, 7576] -> after beta = 10 [6238, 8716, 5320, 5248, 4743, 5145, 5121, 5240, 9402, 2919]; common raters behind the neighbors [12, 8, 6, 5, 4, 4, 4, 4, 4, 4] -> [12, 11, 10, 11, 8, 19, 11, 10, 10, 10].
+Example, book 1663 (infrequent), adjusted cosine: top-10 before [387, 1975, 855, 5788, 318, 441, 632, 1164, 1728, 1841] -> after beta = 10 [169, 253, 723, 147, 368, 347, 231, 138, 5132, 641]; common raters behind the neighbors [5, 5, 4, 4, 3, 3, 3, 3, 3, 3] -> [12, 15, 10, 10, 10, 12, 10, 13, 8, 10].
+
+Task 4: prediction accuracy and coverage before and after discounting (k = 10).
+     similarity beta  val_predicted  val_coverage_%  val_MAE  val_RMSE  test_predicted  test_coverage_%  test_MAE  test_RMSE  top10_retained_%
+adjusted cosine none            543           100.0     0.62      0.82             689            100.0      0.62       0.85             100.0
+adjusted cosine    5            543           100.0     0.61      0.80             689            100.0      0.61       0.83              50.5
+adjusted cosine   10            543           100.0     0.60      0.80             689            100.0      0.60       0.82               7.0
+adjusted cosine   20            543           100.0     0.60      0.79             689            100.0      0.58       0.81               1.5
+adjusted cosine   40            543           100.0     0.59      0.79             689            100.0      0.57       0.80               0.5
+     raw cosine none            543           100.0     0.62      0.84             689            100.0      0.64       0.86             100.0
+     raw cosine    5            543           100.0     0.62      0.84             689            100.0      0.61       0.85              44.0
+     raw cosine   10            543           100.0     0.62      0.83             689            100.0      0.63       0.86               0.5
+     raw cosine   20            543           100.0     0.62      0.83             689            100.0      0.61       0.84               0.0
+     raw cosine   40            543           100.0     0.63      0.84             689            100.0      0.61       0.84               0.0
+        Pearson none            543           100.0     0.61      0.80             689            100.0      0.63       0.83             100.0
+        Pearson    5            543           100.0     0.60      0.79             689            100.0      0.61       0.81              59.5
+        Pearson   10            543           100.0     0.60      0.78             689            100.0      0.61       0.81               2.5
+        Pearson   20            543           100.0     0.60      0.77             689            100.0      0.60       0.80               0.0
+        Pearson   40            543           100.0     0.59      0.76             689            100.0      0.59       0.78               0.0
+
+adjusted cosine: validation MAE on the 543 pairs predicted under every beta - beta=5: 0.607, beta=10: 0.600, beta=20: 0.598, beta=40: 0.591 -> best beta = 40; against no discounting (same pairs) 0.615 vs 0.591 -> discounting with beta = 40 is better
+raw cosine: validation MAE on the 543 pairs predicted under every beta - beta=5: 0.621, beta=10: 0.621, beta=20: 0.620, beta=40: 0.625 -> best beta = 20; against no discounting (same pairs) 0.620 vs 0.620 -> no discounting is better
+Pearson: validation MAE on the 543 pairs predicted under every beta - beta=5: 0.605, beta=10: 0.600, beta=20: 0.595, beta=40: 0.586 -> best beta = 40; against no discounting (same pairs) 0.607 vs 0.586 -> discounting with beta = 40 is better
+Selection criterion (Task 7): lowest validation MAE on the validation pairs predicted under every setting (ties: smaller beta). The test set is used only for reporting.
+
+If neighbors with fewer than beta common raters are removed (hard threshold) instead of only down-weighted, coverage changes as follows (k = 10):
+     similarity  beta  predicted  coverage_%  MAE  RMSE
+adjusted cosine     5        689      100.00 0.60  0.83
+adjusted cosine    10        686       99.56 0.59  0.82
+adjusted cosine    20        675       97.97 0.56  0.80
+adjusted cosine    40        628       91.15 0.57  0.80
+     raw cosine     5        689      100.00 0.61  0.85
+     raw cosine    10        689      100.00 0.63  0.86
+     raw cosine    20        680       98.69 0.60  0.84
+     raw cosine    40        639       92.74 0.60  0.84
+        Pearson     5        689      100.00 0.61  0.81
+        Pearson    10        689      100.00 0.62  0.82
+        Pearson    20        680       98.69 0.59  0.80
+        Pearson    40        639       92.74 0.58  0.79
+Interpretation: multiplicative discounting keeps every positive similarity positive, so coverage stays at 100.00% for adjusted cosine; with a hard cut-off coverage falls to 100.00% (beta = 5) ... 91.15% (beta = 40).
+
+Task 9: effect of discounting on negative and undefined similarities (all eligible pairs of the requested items):
+     similarity  beta  negative_pairs  mean_before  mean_after  mean_abs_before  mean_abs_after  became_positive  negative_in_top10_after  undefined_pairs
+adjusted cosine     5         2472793        -0.38       -0.28             0.38            0.28                0                        0              742
+adjusted cosine    10         2472793        -0.38       -0.19             0.38            0.19                0                        0              742
+adjusted cosine    20         2472793        -0.38       -0.12             0.38            0.12                0                        0              742
+adjusted cosine    40         2472793        -0.38       -0.07             0.38            0.07                0                        0              742
+     raw cosine     5               0          NaN         NaN              NaN             NaN                0                        0                0
+     raw cosine    10               0          NaN         NaN              NaN             NaN                0                        0                0
+     raw cosine    20               0          NaN         NaN              NaN             NaN                0                        0                0
+     raw cosine    40               0          NaN         NaN              NaN             NaN                0                        0                0
+        Pearson     5         1071098        -0.44       -0.31             0.44            0.31                0                        0           596269
+        Pearson    10         1071098        -0.44       -0.20             0.44            0.20                0                        0           596269
+        Pearson    20         1071098        -0.44       -0.11             0.44            0.11                0                        0           596269
+        Pearson    40         1071098        -0.44       -0.06             0.44            0.06                0                        0           596269
+Handling: undefined similarities (zero denominator) stay NaN and can never be neighbors; only similarities > 0 are selected, so negative similarities are excluded from the neighbor lists and from the prediction both before and after discounting (DS is in (0, 1], so it never changes a sign - it only moves a negative value toward 0).
+Figure saved: figures/case2_mae_and_coverage_vs_beta.png.
+
+Neighborhood size for the item-based configurations (each similarity with its validation-selected discounting):
+     similarity beta  k  val_coverage_%  val_MAE  test_coverage_%  test_MAE  test_RMSE  mean_neighbors_used
+adjusted cosine   40  5           100.0     0.59            100.0      0.57       0.82                 5.00
+adjusted cosine   40 10           100.0     0.59            100.0      0.57       0.80                 9.99
+adjusted cosine   40 20           100.0     0.59            100.0      0.58       0.80                19.45
+adjusted cosine   40 40           100.0     0.59            100.0      0.58       0.80                30.90
+     raw cosine none  5           100.0     0.63            100.0      0.67       0.90                 5.00
+     raw cosine none 10           100.0     0.62            100.0      0.64       0.86                10.00
+     raw cosine none 20           100.0     0.62            100.0      0.63       0.85                20.00
+     raw cosine none 40           100.0     0.63            100.0      0.63       0.86                39.27
+        Pearson   40  5           100.0     0.59            100.0      0.59       0.80                 5.00
+        Pearson   40 10           100.0     0.59            100.0      0.59       0.78                 9.99
+        Pearson   40 20           100.0     0.60            100.0      0.59       0.79                19.79
+        Pearson   40 40           100.0     0.60            100.0      0.59       0.79                36.81
+Interpretation (adjusted cosine): validation MAE moves only between 0.588 and 0.591 over k = 5 ... 40, while the mean number of neighbors actually used at k = 40 is 30.9: many users have rated fewer than 40 positively similar books, so k = 40 cannot add evidence beyond that and k is only an upper limit.
+Best k on validation MAE: adjusted cosine: k = 20, raw cosine: k = 20, Pearson: k = 10
+Best item-based configuration (adjusted cosine, the item-based measure of this assignment): beta = 40, k = 20.
+
+Task 5: best user-based vs best item-based configuration on identical eligible test observations (coverage of each method is reported separately).
+                                         method  eligible  predicted  overall_coverage_%  MAE_own  RMSE_own  common_pairs  MAE_common  RMSE_common  mean_neighbors_used
+     item-based adjusted cosine (beta=40, k=20)       689        689               100.0     0.58      0.80           689        0.58         0.80                19.45
+user-based mean-centered cosine (beta=40, k=40)       689        689               100.0     0.58      0.79           689        0.58         0.79                39.56
+Paired comparison on the 689 common requests: item-based is closer to the true rating in 354, user-based in 335, ties 0; mean difference in absolute error (item - user) = -0.001, 95% bootstrap interval [-0.020, +0.017] (seed 425). The interval contains 0, so the accuracy difference is not reliable on this sample.
+
+Task 6: is item-based discounting more effective for popular items than for infrequently rated items?
+Descriptive analysis on the validation + test requests (no selection is made from it). Requests are split into thirds by the training popularity of the requested item; 'effect' = MAE without discounting minus MAE with the validation-selected beta, on requests predicted both ways (positive = discounting helps).
+        item_popularity training_ratings_range  requests  predicted_both_ways  MAE_no_discount  MAE_beta_40  effect_on_MAE  mean_prediction_change  mean_DS_of_used_neighbors
+    rare (lowest third)                 34-447       411                  411            0.623        0.560          0.062                   0.288                      0.580
+                 medium               451-2229       410                  410            0.627        0.591          0.036                   0.229                      0.856
+popular (highest third)             2231-14599       411                  411            0.610        0.593          0.017                   0.157                      0.928
+Top-10 lists (20 target items, adjusted cosine, mean over betas): 88.2% of the neighbors of infrequent items are replaced by discounting versus 82.0% for frequent items.
+Interpretation: with beta = 40 the neighbors of rare items keep on average 0.58 of their weight versus 0.93 for popular items, and the effect on MAE is +0.062 for rare and +0.017 for popular items. In this data discounting is more effective for infrequently rated items.
+Figure saved: figures/case2_discounting_popular_vs_rare.png.
+
+Q2.11 - Why might an item-based method provide more stable recommendations while still producing inaccurate predictions for particular users?
+Stable: an item neighborhood is built from ALL users who rated both items, so it changes little when a few ratings change, and one user's new rating hardly moves it. Inaccurate for a particular user: the prediction only uses that user's OWN ratings of the neighbor items. If the user has rated few similar items, rates inconsistently, or does not follow the crowd's pattern, the stable neighborhood is simply the wrong evidence for that person.
+Evidence 1 - evidence behind a similarity: an eligible item pair of the target items has a median of 8 (mean 27.1) common raters, an eligible target-user/candidate-user pair a median of 4 (mean 4.6) co-rated books.
+Evidence 2 - stability of the PREDICTIONS (mean absolute change of the predicted rating on the test requests when the setting changes):
+                         family  change_when_discounting_beta_40  change_k10_to_k40_beta_40
+     item-based adjusted cosine                            0.225                      0.107
+user-based mean-centered cosine                            0.287                      0.159
+Interpretation: the item-based predictions move less than the user-based ones under both changes, which supports the claim that item-based recommendations are the more stable ones.
+Note on the top-10 NEIGHBOR lists: under discounting 85.1% of the item neighbors (adjusted cosine) and 89.4% of the user neighbors (mean-centered cosine) are replaced, so the lists themselves are not stable for either family because the undiscounted lists are dominated by tiny-overlap pairs.
+Evidence 3 - per-user accuracy of the best item-based configuration: MAE ranges from 0.15 to 0.94 across the 30 target users (Spearman with the user's rating standard deviation 0.76, with the number of training ratings -0.22). The five least accurate users:
+ target_user  group  requests  item_MAE  user_MAE  mean_item_neighbors  rating_std  training_ratings
+       10705    Low        15      0.94      0.80                14.60        1.13                32
+       18810 Medium        15      0.93      1.00                19.33        0.93                75
+        8251 Medium        23      0.92      0.92                20.00        1.14                68
+       43543    Low        20      0.83      0.84                19.30        1.30                50
+       21879 Medium        20      0.82      0.74                19.80        1.00                67
+
+Q2.12 - If item-based CF achieves lower MAE but substantially lower coverage than user-based CF, can it automatically be considered the better algorithm?
+No. MAE is computed only on the requests a method manages to answer, and a method can lower its MAE just by refusing the hard requests (those with weak evidence). A fair comparison needs the coverage next to the error, and the MAE of both methods on the SAME requests.
+Illustration with the hard threshold beta = 40 (adjusted cosine, k = 10): coverage drops from 100.0% to 91.1% and MAE goes from 0.624 to 0.566.
+Of the 0.058 drop, 0.007 is only the effect of dropping the 61 hardest requests (the same method without the threshold has MAE 0.617 on the 628 requests that remain) and 0.051 comes from the changed neighbors. The best user-based method has MAE 0.569 on exactly those requests, so the thresholded item-based method is ahead of it on the common subset - and it gives no answer for the other 61 requests.
+In this data the best item-based and user-based configurations have coverage 100.0% and 100.0% respectively, so the situation of the question does not occur for them; the answer above is the general rule that is followed in the recommendation below.
+
+====================================================================================================
+SECTION TWO DELIVERABLES - CONSOLIDATED COMPARISON AND RECOMMENDATION
+====================================================================================================
+All 120 configurations (6 similarity methods x no discount + 4 betas x 4 neighborhood sizes) are in consolidated_comparison_all_configurations.csv (validation columns are for selection, test columns for reporting, MAE/RMSE on each configuration's own predictions, coverage separately).
+
+Headline table: for each of the six methods the undiscounted k=10 row and its validation-best row. *_common columns use the 689 of 689 test requests that EVERY listed row predicts, so they are directly comparable; test_MAE / test_coverage use each row's own predictions.
+    family           similarity               role beta  k  val_MAE  val_coverage_%  test_MAE  test_RMSE  test_coverage_%  test_MAE_common  test_RMSE_common  top10_retained_%  predict_seconds
+user-based           raw cosine no weighting, k=10 none 10     0.70           100.0      0.71       0.94            100.0             0.71              0.94            100.00             0.20
+user-based           raw cosine    validation-best    5 40     0.68           100.0      0.70       0.91            100.0             0.70              0.91             96.33             0.18
+user-based mean-centered cosine no weighting, k=10 none 10     0.63           100.0      0.63       0.85            100.0             0.63              0.85            100.00             0.13
+user-based mean-centered cosine    validation-best   20 40     0.57           100.0      0.58       0.79            100.0             0.58              0.79              2.00             0.12
+user-based              Pearson no weighting, k=10 none 10     0.67           100.0      0.67       0.87            100.0             0.67              0.87            100.00             0.11
+user-based              Pearson    validation-best   20 20     0.60           100.0      0.61       0.80            100.0             0.61              0.80              5.67             0.13
+item-based      adjusted cosine no weighting, k=10 none 10     0.62           100.0      0.62       0.85            100.0             0.62              0.85            100.00             0.11
+item-based      adjusted cosine    validation-best   40 20     0.59           100.0      0.58       0.80            100.0             0.58              0.80              0.50             0.14
+item-based           raw cosine no weighting, k=10 none 10     0.62           100.0      0.64       0.86            100.0             0.64              0.86            100.00             0.11
+item-based           raw cosine    validation-best   10  5     0.61           100.0      0.63       0.87            100.0             0.63              0.87              0.50             0.08
+item-based              Pearson no weighting, k=10 none 10     0.61           100.0      0.63       0.83            100.0             0.63              0.83            100.00             0.11
+item-based              Pearson    validation-best   40 10     0.59           100.0      0.59       0.78            100.0             0.59              0.78              0.00             0.10
+
+Computational cost (similarity stage; the user-based figures are the baseline above, 3 similarities for the 30 target users; the item-based run computes 3 similarities for every requested item):
+    family  similarity_values_computed_here  stage_seconds_similarity  similarity_rows  seconds_per_row  seconds_per_million_values  full_similarity_matrix_pairs  lookups_per_request_on_demand
+user-based                          1602690                      1.35               30             0.04                        0.84                    1427035176                        2218.75
+item-based                          9599040                      8.35              960             0.01                        0.87                      49995000                          72.74
+Offline, the full item-item matrix needs 49,995,000 pair similarities versus 1,427,035,176 for the user-user matrix (29 times more). Online, one request needs about 73 item-similarity lookups (the items the user has rated) versus 2219 user-similarity lookups (the users who rated the item). Measured seconds depend on how many values were computed, so the per-million figure is the comparable one; theoretical pair counts and measured time are different things and are reported separately.
+
+Neighbor stability (top-10 neighbors kept after discounting; user-based over the 30 target users, item-based over the 20 target items):
+    family           similarity      5    10   20   40
+item-based              Pearson  59.50  2.50 0.00 0.00
+item-based      adjusted cosine  50.50  7.00 1.50 0.50
+item-based           raw cosine  44.00  0.50 0.00 0.00
+user-based              Pearson 100.00 19.00 5.67 5.67
+user-based mean-centered cosine  34.67  3.67 2.00 2.00
+user-based           raw cosine  96.33 11.67 0.00 0.00
+
+RECOMMENDATION
+Step 1 - most accurate on validation data among the 120 configurations whose validation coverage is within 2 points of the best coverage (MAE is never compared across different coverages; differences below 0.001 count as ties):
+  user-based mean-centered cosine, beta = 40, k = 40: validation MAE 0.574, test MAE 0.583, test coverage 100.00%.
+  Best item-based (adjusted cosine): beta = 40, k = 20: validation MAE 0.588, test MAE 0.582, coverage 100.00%.
+  Best user-based: mean-centered cosine, beta = 40, k = 40: validation MAE 0.574, test MAE 0.583, coverage 100.00%.
+Step 2 - is the leader's advantage over the best item-based configuration reliable? Paired difference in absolute error on 543 validation requests (item - user): +0.014, 95% bootstrap interval [-0.010, +0.035] (seed 425) -> the interval contains 0, so the two are statistically tied on validation data.
+Step 3 - tie rule: when two families are tied on accuracy, take the cheaper one (the item-item matrix is far smaller and a request needs far fewer similarity lookups; see the cost table).
+Recommended: item-based adjusted cosine, beta = 40, k = 20 - validation MAE 0.588, test MAE 0.582, test RMSE 0.796, test coverage 100.00%. The test set was used only to report this result.
+
+Strongest observed failure cases (the 8 largest absolute errors of each configuration; also in consolidated_failure_cases.csv):
+                                       configuration  target_user  book_id  actual  prediction  abs_error  user_mean  user_rating_std  item_training_ratings  item_training_mean
+recommended: item-based adjusted cosine beta=40 k=20        21879      106     1.0        4.85       3.85       4.27             1.00                   3391                3.88
+recommended: item-based adjusted cosine beta=40 k=20        43543     4868     1.0        4.80       3.80       4.02             1.30                    148                4.62
+recommended: item-based adjusted cosine beta=40 k=20        43543     4154     1.0        4.16       3.16       4.02             1.30                    208                4.12
+recommended: item-based adjusted cosine beta=40 k=20        34573        3     1.0        4.09       3.09       4.07             0.84                  10853                3.21
+recommended: item-based adjusted cosine beta=40 k=20         8071      665     2.0        4.58       2.58       4.16             0.65                   1243                3.93
+recommended: item-based adjusted cosine beta=40 k=20        53016      518     1.0        3.53       2.53       3.68             0.96                   1477                4.04
+recommended: item-based adjusted cosine beta=40 k=20        34573     1898     2.0        4.52       2.52       4.07             0.84                    438                4.16
+recommended: item-based adjusted cosine beta=40 k=20         4923     7969     2.0        4.47       2.47       4.31             0.84                     93                3.78
+ rival: user-based mean-centered cosine beta=40 k=40        43543     4868     1.0        4.79       3.79       4.02             1.30                    148                4.62
+ rival: user-based mean-centered cosine beta=40 k=40        21879      106     1.0        4.40       3.40       4.27             1.00                   3391                3.88
+ rival: user-based mean-centered cosine beta=40 k=40        43543     4154     1.0        4.14       3.14       4.02             1.30                    208                4.12
+ rival: user-based mean-centered cosine beta=40 k=40         9846     1779     1.0        4.06       3.06       4.22             1.32                    492                4.00
+ rival: user-based mean-centered cosine beta=40 k=40        53016      518     1.0        3.90       2.90       3.68             0.96                   1477                4.04
+ rival: user-based mean-centered cosine beta=40 k=40        40664     7404     2.0        4.54       2.54       3.83             0.73                     66                4.47
+ rival: user-based mean-centered cosine beta=40 k=40         4923     7969     2.0        4.52       2.52       4.31             0.84                     93                3.78
+ rival: user-based mean-centered cosine beta=40 k=40        10705      280     1.0        3.51       2.51       3.66             1.13                   1646                3.85
+Pattern: in the recommended configuration the failures have true ratings 1-2 against predictions 3.5-4.9; the users' own means are 3.68-4.31, so the largest errors are low ratings predicted near the user's high average (a rating far below the user's habit cannot be anticipated from similar items).
+Figure saved: figures/consolidated_mae_vs_k.png.
+
+WHICH COMBINATION OF SIMILARITY MEASURE, DISCOUNT THRESHOLD AND NEIGHBORHOOD SIZE IS MOST APPROPRIATE FOR THE SELECTED DATASET, AND WHY?
+Answer: item-based adjusted cosine with beta = 40 and k = 20.
+1. Accuracy: validation MAE 0.588, test MAE 0.582 / RMSE 0.796 at 100.0% coverage. Against the user-based alternative (mean-centered cosine, beta = 40, k = 40) the paired test difference in absolute error on 689 common requests is -0.001 (95% interval [-0.020, +0.017]) - no reliable difference, so the choice rests on cost.
+2. Discounting: beta = 40 down-weights neighbors with fewer than 40 common raters/co-rated items; the same method without weighting has validation MAE 0.607 against 0.588, because undiscounted top neighbors are dominated by perfect similarities from a handful of raters.
+3. Neighborhood size: k is only a maximum; validation MAE of the same method for k = 5: 0.591, 10: 0.591, 20: 0.588, 40: 0.589. The differences between sizes are small compared with the effect of the similarity and of beta, so a moderate k that is actually filled is enough.
+4. Cost: the item-item matrix is 29 times smaller than the user-user matrix and a request needs about 73 item-similarity lookups versus 2219 user-similarity lookups; the recommended method is the cheaper family.
+5. Limits: 30 target users and 689 test requests are a small sample, the target users have 32-108 training ratings (Goodbooks users rate at most 200 books), and the choice was made on validation data from the same 30 users, so differences of a few hundredths of a rating point should not be over-interpreted.
+
+REQUIRED OUTPUT MAP (assignment section 8): R5 item-based CF -> case1_*.csv, case2_*.csv; R4 significance weighting -> case2_*.csv; R9 final comparison -> consolidated_*.csv; figures in C:\Users\lenovo\OneDrive - GALALA University\Desktop\AIE425-Assignment-Group16\results\section 2 results\part2_item_based\figures

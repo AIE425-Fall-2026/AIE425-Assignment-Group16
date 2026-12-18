@@ -1,0 +1,35 @@
+SECTION 3 PART 2 - THE MISSING NEIGHBOR PROBLEM
+Student: Mirna Walid (223104705)
+Seed=425; K_neighbors=10; main clustering K=10; also K in {5,10,20} for Q3.8.
+
+EQUATIONS
+Mean-centred cosine (training only, co-rated items P with |P|>=2):
+  sim(u,v)= sum_p (r_up-mu_u)(r_vp-mu_v) / (sqrt(sum_p (r_up-mu_u)^2) * sqrt(sum_p (r_vp-mu_v)^2))
+Prediction (k maximum positive neighbors who rated the item):
+  r_hat(u,i)= mu_u + sum_v sim(u,v)*(r_vi-mu_v) / sum_v |sim(u,v)|
+NP@10(u)= |N10_global(u) intersect C(u)| / 10
+  N10_global(u)=top-10 positive global neighbors of u; C(u)=other users in u's cluster.
+Boundary relaxation with extra=e: reserve up to e slots for the strongest cross-cluster neighbors (even when >=k in-cluster candidates exist); fill remaining slots with in-cluster neighbors. Predictions undefined when no usable neighbor remains.
+
+RESULTS (reproducible subset)
+Global similarity time: 0.93s
+Average NP@10 (K=10): 0.2261
+Global: MAE=0.70374, RMSE=0.90296, coverage=0.9818, runtime=0.29s
+Strict cluster: MAE=0.73083, RMSE=0.93363, coverage=0.9754, runtime=1.00s
+Boundary relaxation: see section3_part2_boundary_relaxation.csv
+K comparison: see section3_part2_K_preservation_comparison.csv
+Cost: see section3_part2_computational_cost.csv
+
+Q3.5 Can two users in different clusters be more similar than two users in the same cluster?
+Yes. Feature-space KMeans and pairwise mean-centred cosine are different criteria. 5 sample cases where a user's best cross-cluster similarity exceeds its best same-cluster similarity are in section3_part2_q35_cross_cluster_higher_sim.csv.
+
+Q3.6 If clustering removes 80% of candidates but preserves only 40% of the original top-10, is this necessarily a good trade-off?
+No. Cost falls with candidate reduction, but preserving only 40% of the original top-10 discards most of the strongest evidence. Acceptability depends on measured strict vs global MAE/RMSE and coverage (section3_part2_global_vs_cluster.csv and the K table), not on candidate count alone.
+
+Q3.7 Does restoring the excluded neighbors always improve prediction accuracy?
+No. With extra in {0,1,3,5} the reserved cross-cluster slots can raise, leave unchanged, or lower MAE depending on whether those neighbors help the requested item. Measured MAE/RMSE/coverage and the fraction of predictions that actually used a cross-cluster neighbor are in section3_part2_boundary_relaxation.csv.
+
+Q3.8 How does the number of clusters affect the probability of excluding useful neighbors?
+Larger K yields smaller clusters, lower average NP@10 and higher exclusion percentage; smaller K preserves more of the global top-10. Values for K=5,10,20 (NP@10, preserved/excluded totals, exclusion %, cluster sizes, strict MAE/coverage, fit/predict times) are in section3_part2_K_preservation_comparison.csv.
+
+Runtime total=17.9s.
