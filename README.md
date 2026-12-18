@@ -235,66 +235,7 @@ Skewness ≈ −0.722 (negatively skewed; peak at 4). Top 10 % of books receive 
 - Per-user 20 % random test split (seed 425); at most 5,000 test ratings kept.  
 - Feature construction and K-means use training ratings only.  
 ---
-
-## 5. Implemented methods
-
-### Section 1 — Statistical analysis
-
-- Dataset statistics, per-user / per-item averages, density/sparsity, global rating distribution.  
-- Rating-frequency characteristics and positivity bias.  
-- Top-10 %-most-rated books and their share of ratings (53.20 %).  
-- User categories (Strict / Moderate / Generous) by average rating.  
-- Relationship between user activity and average rating.  
-- Three users with nearly identical average ratings but different rating histories.  
-- Co-rated item counts between each of the 30 targets and all candidates.  
-- At least five low-overlap pairs with raw cosine = 1.0; higher-overlap comparison pairs; Jaccard similarity.  
-
-Outputs: `results/section 1 results/section1_part1/`, `section1_part2/`, `shared_setup/`, `figures/`.
-
-### Section 2 — Neighborhood-based CF
-
-**User-based**
-
-- Similarities computed on co-rated items only (minimum 2 co-ratings).  
-- **Raw cosine**, **mean-centered cosine** (centering by each user’s complete training mean), **Pearson** (centering by means over the co-rated items only).  
-- Prediction: weighted average of neighbor ratings (raw) or mean-centered deviations.  
-- Only positive-similarity neighbors who rated the target item are used; k is a maximum; ties broken by more co-ratings, then smaller id.  
-- Ranking-reversal cases documented.  
-- Significance weighting: `s' = s · min(n/β, 1)`, β ∈ {5, 10, 20, 40}; k ∈ {5, 10, 20, 40}.  
-- Hard-threshold variant reported for coverage effect.  
-
-**Item-based**
-
-- Adjusted cosine (user-mean centering over complete training history).  
-- Item raw cosine and item Pearson also computed.  
-- Same β and k grids; consolidated comparison across configurations.  
-
-Outputs: `results/section 2 results/` and `part2_item_based/`.
-
-### Section 3 — Clustering-based CF
-
-**Important deviations from the official specification**
-
-| Requirement | Actual implementation |
-|-------------|-----------------------|
-| Three user features: mean rating, log(1 + #ratings), rating std | High-dimensional vectors on the 250 most-rated books of the subset (row-wise mean-centering + L2 normalisation; unobserved entries treated as 0 after centering) |
-| K ∈ {5, 10, 15, 20, 30, 50} | K ∈ {5, 10, 20} only |
-| Student-implemented K-means | `sklearn.cluster.KMeans` (`random_state=425`, `n_init=10`, `max_iter=100`) |
-| Same evaluation protocol as Section 2 | Different subset, split, and clipping (see Section 4) |
-
-**What is implemented**
-
-- WCSS (`inertia_`), sampled silhouette (up to 1,000 users, seed 425), cluster sizes.  
-- Global vs. cluster-restricted user-based CF (mean-centered cosine, k ≤ 10).  
-- Neighbor preservation NP@10; five users with lowest preservation; boundary relaxation (reserve 1 / 3 / 5 slots for cross-cluster neighbors).  
-- Complexity: theoretical pair counts \(C_\text{global}=m(m-1)/2\), \(C_\text{cluster}=\sum m_c(m_c-1)/2\); measured similarity time; dense \(m\times m\times 8\)-byte memory estimate; imbalance analysis.  
-
-Outputs: `results/section 3 results/` (part1/2/3 CSVs, results.txt, figures).
-
-**Known inconsistency in saved outputs.** Section 3 Part 1 and Part 3 tables for K = 20 differ slightly (cluster MAE 0.742143 vs 0.742041; smallest cluster 52 vs 55). The files appear to come from separate runs; Part 2 is consistent with Part 3.
-
----
-## 6. How to run
+## 5. How to run
 
 ```bash
 $env:PYTHONPATH = ".;utils"
@@ -318,7 +259,7 @@ Re-running overwrites files under `results/`.
 
 ---
 
-## 7. Generated results and output locations
+## 6. Generated results and output locations
 
 |                             Content                     |                Location                         |
 |---------------------------------------------------------|-------------------------------------------------|
@@ -331,22 +272,5 @@ Re-running overwrites files under `results/`.
 | K-means, NP@10, complexity                              | `results/section 3 results/`                    |
 | Figures (all sections)                                  | respective `figures/` sub-folders               |
 
-**Confidence record.** The confidence record is generated automatically by the final Section 3 script (`section3_clustering_cf/complexity/Reem Ahmed_A20000375_complexity.py`) and saved to `results/section 3 results/confidence_record.txt`. It summarises the dataset split, target users, Section 2 consolidated comparison, and the verification/confidence assessment.
+Confidence record. The confidence record is generated automatically by the final Section 3 script (`section3_clustering_cf/complexity/Reem Ahmed_A20000375_complexity.py`) and saved to `results/section 3 results/confidence_record.txt`. It summarises the dataset split, target users, Section 2 consolidated comparison, and the verification/confidence assessment.
 ---
-
-## 8. Reproducibility and limitations
-
-- **Seed 425** is used for the split, target-user selection, K-means, and silhouette sampling.  
-- **Execution order:** Section 1 Part 1 → Section 1 Part 2 → Section 2 scripts → Section 3 scripts.  
-- Timings are hardware-dependent; counts, MAE, RMSE and coverage are deterministic given the seed.  
-- Absolute Windows paths appear inside some saved `results.txt` logs; the code itself resolves the dataset relative to the repository.  
-- Section 2 uses only 30 target users / 689 test requests; small metric differences should be interpreted with caution.  
-- Section 3 results cannot be compared directly with Section 2 because of the different subset, split and clipping.  
-- Models are not refitted on the combined training+validation set after parameter selection.  
-
----
-
-## 9. Acknowledgments
-
-The project uses NumPy, pandas, SciPy, Matplotlib and scikit-learn, and the Goodbooks-10k dataset (Zygmunt Zając). 
-Course lecture notes supply the methodological basis for significance weighting.
